@@ -23,17 +23,22 @@ dialog.brand-concierge-panel[open] {
   flex-direction: column;
 }
 
+/* Own row above the chat so Brand Concierge's absolutely positioned layers can't cover it. */
+.brand-concierge-panel-header {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 6px 8px 0;
+}
+
 .brand-concierge-panel-minimize {
   background: transparent;
   border: 0;
   border-radius: 4px;
   cursor: pointer;
   height: 32px;
-  position: absolute;
-  right: 8px;
-  top: 8px;
+  position: relative;
   width: 32px;
-  z-index: 1;
 }
 
 .brand-concierge-panel-minimize::before {
@@ -76,7 +81,13 @@ dialog.brand-concierge-panel[open] {
 }
 
 .brand-concierge-panel #brand-concierge-mount .header-section {
-  padding-right: 32px;
+  padding-top: 0;
+}
+
+/* White reply bubble needs a full outline; the theme's shadow only shows right/bottom. */
+.brand-concierge-panel #brand-concierge-mount .concierge-message .message-content {
+  border: 1px solid #e6e6e6;
+  box-shadow: none;
 }
 
 /* Suggestions as quiet outlined rows. */

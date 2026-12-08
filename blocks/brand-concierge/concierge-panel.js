@@ -11,7 +11,7 @@ let panel;
 const PANEL_OVERRIDES = {
   input: { alignPageBottom: true },
   theme: {
-    '--welcome-padding': '24px 20px 16px',
+    '--welcome-padding': '4px 20px 16px',
     '--welcome-heading-size-desktop': '18px',
     '--welcome-heading-size-mobile': '18px',
     '--welcome-heading-weight': '500',
@@ -71,16 +71,20 @@ async function createPanel() {
   panel.className = 'brand-concierge-panel';
   panel.setAttribute('aria-label', 'Ask Fréscopa');
 
+  const header = document.createElement('div');
+  header.className = 'brand-concierge-panel-header';
+
   const minimize = document.createElement('button');
   minimize.type = 'button';
   minimize.className = 'brand-concierge-panel-minimize';
   minimize.setAttribute('aria-label', 'Minimize Ask Fréscopa');
   minimize.addEventListener('click', closePanel);
+  header.append(minimize);
 
   const mount = document.createElement('div');
   mount.id = 'brand-concierge-mount';
 
-  panel.append(minimize, mount);
+  panel.append(header, mount);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePanel();
   });
