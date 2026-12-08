@@ -84,6 +84,11 @@ dialog.brand-concierge-panel[open] {
   padding-top: 0;
 }
 
+/* Brand Concierge reserves 80px above the chat for full-page layouts; the panel header covers that. */
+.brand-concierge-panel #brand-concierge-mount .chat-history {
+  padding-top: 0;
+}
+
 /* White reply bubble needs a full outline; the theme's shadow only shows right/bottom. */
 .brand-concierge-panel #brand-concierge-mount .concierge-message .message-content {
   border: 1px solid #e6e6e6;
