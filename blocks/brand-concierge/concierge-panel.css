@@ -1,20 +1,20 @@
 dialog.brand-concierge-panel {
   background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 16px;
-  bottom: 16px;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 16%);
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  bottom: 12px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
   box-sizing: border-box;
   height: auto;
-  inset-inline: auto 16px;
+  inset-inline: auto 12px;
   margin: 0;
   max-height: none;
   max-width: none;
   overflow: hidden;
   padding: 0;
   position: fixed;
-  top: 16px;
-  width: min(420px, calc(100vw - 32px));
+  top: 12px;
+  width: min(380px, calc(100vw - 24px));
   z-index: 11000;
 }
 
@@ -61,7 +61,6 @@ dialog.brand-concierge-panel[open] {
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  padding-top: 32px;
 }
 
 .brand-concierge-panel #brand-concierge-mount .brand-concierge-flex-wrapper {
@@ -69,6 +68,37 @@ dialog.brand-concierge-panel[open] {
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+}
+
+/* Welcome state: content starts at the top instead of being vertically centered. */
+.brand-concierge-panel #brand-concierge-mount .initial-state .welcome-container {
+  justify-content: flex-start;
+}
+
+.brand-concierge-panel #brand-concierge-mount .header-section {
+  padding-right: 32px;
+}
+
+/* Suggestions as quiet outlined rows. */
+.brand-concierge-panel #brand-concierge-mount .prompt-pills-container {
+  gap: 8px;
+  padding-inline: 20px;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 13px;
+  min-height: 0;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button:hover,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button:hover {
+  background: #F4E9DC;
+  border-color: #EBA439;
 }
 
 .brand-concierge-panel .bc-card__image {

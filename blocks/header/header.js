@@ -243,7 +243,7 @@ export default async function decorate(block) {
   brandConciergeButton.className = 'nav-concierge-button';
   brandConciergeButton.setAttribute('aria-controls', 'brand-concierge-panel');
   brandConciergeButton.setAttribute('aria-expanded', 'false');
-  brandConciergeButton.innerHTML = 'Ask Fréscopa <span class="nav-concierge-badge">Beta</span>';
+  brandConciergeButton.textContent = 'Ask Fréscopa';
   brandConciergeButton.addEventListener('click', async () => {
     const { togglePanel } = await import('../brand-concierge/concierge-panel.js');
     togglePanel();

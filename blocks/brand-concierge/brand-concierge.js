@@ -63,8 +63,10 @@ function getAlloyInitPromise() {
  * Loads alloy, the style config and the web agent, then renders Brand Concierge into `mount`.
  * The web agent supports one instance per page, so later calls reuse the first bootstrap.
  * @param {HTMLElement} mount Element with id `brand-concierge-mount`.
+ * @param {{ theme?: Object, input?: Object }} [overrides] Merged over the downloaded style
+ *   config, so one layout (e.g. the side panel) can differ without editing that file.
  */
-export function mountConcierge(mount) {
+export function mountConcierge(mount, { theme = {}, input = {} } = {}) {
   if (!window.frescopaConciergeBootstrap) {
     window.frescopaConciergeBootstrap = (async () => {
       await Promise.all([
@@ -72,13 +74,21 @@ export function mountConcierge(mount) {
         loadScript(STYLE_CONFIG_SRC),
         loadScript(CONCIERGE_MAIN_SRC),
       ]);
-      const stylingConfigurations = window.styleConfiguration;
-      if (!stylingConfigurations) {
+      const baseConfig = window.styleConfiguration;
+      if (!baseConfig) {
         throw new Error(`Brand Concierge style configuration missing (${STYLE_CONFIG_SRC}).`);
       }
       if (typeof window.adobe?.concierge?.bootstrap !== 'function') {
         throw new Error('Brand Concierge web agent (main.js) failed to load.');
       }
+      const stylingConfigurations = {
+        ...baseConfig,
+        theme: { ...baseConfig.theme, ...theme },
+        behavior: {
+          ...baseConfig.behavior,
+          input: { ...baseConfig.behavior?.input, ...input },
+        },
+      };
       await window.adobe.concierge.bootstrap({
         instanceName: ALLOY_INSTANCE,
         stylingConfigurations,
