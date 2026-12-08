@@ -475,6 +475,54 @@ dialog.shopping-assistant-panel[open] {
   display: none;
 }
 
+/* Google Pay checkout card */
+.shopping-assistant-chat .sa-pay {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.shopping-assistant-chat .sa-pay-total {
+  align-items: baseline;
+  color: #454545;
+  display: flex;
+  font-size: 13px;
+  justify-content: space-between;
+}
+
+.shopping-assistant-chat .sa-pay-total strong {
+  color: var(--frescopa-color-text, #58181d);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.shopping-assistant-chat .sa-pay-button.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.shopping-assistant-chat .sa-pay-status {
+  color: #454545;
+  font-size: 12px;
+  margin: 0;
+}
+
+.shopping-assistant-chat .sa-pay-status:empty {
+  display: none;
+}
+
+.shopping-assistant-chat .sa-pay-status--error {
+  color: #8a1f1b;
+}
+
+.shopping-assistant-chat .sa-pay-status--success {
+  color: #1f7a4d;
+}
+
 /* Composer */
 .shopping-assistant-chat .sa-composer {
   align-items: center;

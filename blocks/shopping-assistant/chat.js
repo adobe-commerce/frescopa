@@ -1,5 +1,6 @@
 import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
+import renderGooglePay from './payment.js';
 import { extractCartId, isCartModification, sendChatMessage } from './api.js';
 
 const STORAGE_KEY = 'shopping-assistant:conversation';
@@ -164,6 +165,22 @@ export default function createChat(container, { headerActions = [] } = {}) {
     scrollToEnd();
   }
 
+  /** Reports the payment outcome in the chat and records it so the agent knows what happened. */
+  function reportPayment({ text, error = false, paid = false }) {
+    push({ role: 'assistant', text, error });
+    state.history.push(['[Google Pay payment submitted]', text]);
+    saveState(state);
+    if (paid) reloadToRefreshCart();
+  }
+
+  /** Not saved with the conversation: a reload must never bring back a pay button. */
+  function showPaymentWidget(widget) {
+    if (widget?.type !== 'google_pay' || !widget.cart_id) return;
+    log.querySelectorAll('.sa-pay').forEach((previous) => previous.remove());
+    log.append(renderGooglePay(widget.cart_id, reportPayment));
+    scrollToEnd();
+  }
+
   async function ask(text, backendSuffix = '') {
     const message = text.trim();
     if (!message || busy) return;
@@ -184,7 +201,10 @@ export default function createChat(container, { headerActions = [] } = {}) {
       push({ role: 'assistant', text: answer, products: reply.products });
       state.history.push([message, answer]);
       saveState(state);
-      if (isCartModification(reply.toolCalls)) reloadToRefreshCart();
+      showPaymentWidget(reply.paymentWidget);
+      // Checkout steps also change the cart; reloading would destroy the live pay button,
+      // so the cart is refreshed after payment instead.
+      if (!reply.paymentWidget && isCartModification(reply.toolCalls)) reloadToRefreshCart();
     } catch (err) {
       typing.remove();
       push({ role: 'assistant', text: 'Sorry, I could not reach the shopping assistant. Please try again.', error: true });

@@ -48,7 +48,7 @@ export function isCartModification(toolCalls = []) {
 /**
  * @param {string} message Shopper text (or an "Add this SKU to cart" instruction).
  * @param {Array<[string, string]>} history Previous [user, assistant] pairs.
- * @returns {Promise<{response: string, products: Array, toolCalls: Array}>}
+ * @returns {Promise<{response: string, products: Array, toolCalls: Array, paymentWidget: ?Object}>}
  */
 export async function sendChatMessage(message, history, { signal } = {}) {
   const resp = await fetch(`${ENDPOINT}/api/chat`, {
@@ -65,5 +65,41 @@ export async function sendChatMessage(message, history, { signal } = {}) {
     response: data.response || '',
     products: Array.isArray(data.products) ? data.products : [],
     toolCalls: Array.isArray(data.tool_calls) ? data.tool_calls : [],
+    // Set when the shopper chose Google Pay, e.g. { type: 'google_pay', cart_id: '...' }.
+    paymentWidget: data.payment_widget || null,
   };
+}
+
+async function postPayment(path, body) {
+  const resp = await fetch(`${ENDPOINT}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (resp.status === 404) {
+    throw new Error('Google Pay is not available on the shopping assistant server yet.');
+  }
+  if (!resp.ok || !data.success) {
+    const error = new Error(data.error || 'Payment request failed');
+    // The charge may have gone through; the shopper must check orders before retrying.
+    error.outcomeUnknown = Boolean(data.outcome_unknown);
+    throw error;
+  }
+  return data;
+}
+
+/** Google Pay PaymentDataRequest pieces (config and the cart total) for a cart. */
+export async function requestGooglePay(cartId) {
+  const data = await postPayment('/api/payments/google-pay/request', { cart_id: cartId });
+  return data.payment_request;
+}
+
+/** Settles the cart with the Google Pay token and places the order. */
+export function completeGooglePay(cartId, paymentMethodData, email) {
+  return postPayment('/api/payments/google-pay/complete', {
+    cart_id: cartId,
+    payment_method_data: paymentMethodData,
+    email: email || null,
+  });
 }
