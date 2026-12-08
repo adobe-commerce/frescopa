@@ -151,3 +151,8 @@ main > div > .brand-concierge-wrapper {
 .chat-history {
   min-height: 0 !important;
 }
+
+.bc-card__image {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
