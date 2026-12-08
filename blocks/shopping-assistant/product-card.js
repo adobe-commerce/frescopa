@@ -81,6 +81,17 @@ function selectedOptions(card) {
   };
 }
 
+/** Same URL rule as the extension: use `urlKey`, or slugify the name when it is missing. */
+function productHref(product, name) {
+  if (!product.sku) return product.url;
+  const urlKey = product.urlKey || String(name).toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return urlKey ? getProductLink(urlKey, product.sku) : product.url;
+}
+
 /**
  * @param {Object} product Product from the `/api/chat` `products` array.
  * @param {(sku: string, options: {text: string, values: string[]}) => Promise} onAddToCart
@@ -89,9 +100,7 @@ export default function renderProductCard(product, onAddToCart) {
   const card = document.createElement('article');
   card.className = 'sa-product';
   const name = product.name || product.title || product.sku;
-  const href = product.urlKey && product.sku
-    ? getProductLink(product.urlKey, product.sku)
-    : product.url;
+  const href = productHref(product, name);
   const imageUrl = product.images?.[0]?.url || product.image;
 
   if (imageUrl) {
@@ -100,7 +109,17 @@ export default function renderProductCard(product, onAddToCart) {
     img.alt = '';
     img.loading = 'lazy';
     img.className = 'sa-product-image';
-    card.append(img);
+    if (href) {
+      // The name below is the accessible link; the image link is a mouse-only shortcut.
+      const imageLink = document.createElement('a');
+      imageLink.href = href;
+      imageLink.tabIndex = -1;
+      imageLink.setAttribute('aria-hidden', 'true');
+      imageLink.append(img);
+      card.append(imageLink);
+    } else {
+      card.append(img);
+    }
   }
 
   const title = document.createElement(href ? 'a' : 'p');
@@ -115,6 +134,14 @@ export default function renderProductCard(product, onAddToCart) {
   const options = renderOptions(product.options);
   if (options) card.append(options);
 
+  if (href) {
+    card.classList.add('sa-product--linked');
+    // Clicking empty areas of the card (e.g. around the price) opens the product too.
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a, button, fieldset')) return;
+      window.location.assign(href);
+    });
+  }
   const error = document.createElement('p');
   error.className = 'sa-product-error';
   error.setAttribute('role', 'alert');

@@ -1,18 +1,10 @@
-import { getConfigValue, getCookie } from '../../scripts/configs.js';
+import { getCookie } from '../../scripts/configs.js';
 
 /** Same minimal-chat-with-mcp-client deployment the Shopping Buddy extension uses. */
-const DEFAULT_ENDPOINT = 'https://minimal-chat-with-mcp-client-public.ethos510-prod-va6.ethos.adobe.net';
+const ENDPOINT = 'https://minimal-chat-with-mcp-client-public.ethos510-prod-va6.ethos.adobe.net';
 const CART_COOKIE = 'DROPIN__CART__CART-ID';
 const USER_TOKEN_COOKIE = 'auth_dropin_user_token';
 const CART_ID_TAG = /<CART_ID>(.*?)<\/CART_ID>/g;
-
-export function getEndpoint() {
-  try {
-    return (getConfigValue('shopping-assistant-endpoint') || DEFAULT_ENDPOINT).replace(/\/$/, '');
-  } catch (e) {
-    return DEFAULT_ENDPOINT;
-  }
-}
 
 /**
  * The backend agent reads the cart and shopper context from the message text,
@@ -59,7 +51,7 @@ export function isCartModification(toolCalls = []) {
  * @returns {Promise<{response: string, products: Array, toolCalls: Array}>}
  */
 export async function sendChatMessage(message, history, { signal } = {}) {
-  const resp = await fetch(`${getEndpoint()}/api/chat`, {
+  const resp = await fetch(`${ENDPOINT}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message: buildBackendMessage(message), history }),

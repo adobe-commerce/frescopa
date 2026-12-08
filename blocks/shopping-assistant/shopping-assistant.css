@@ -346,6 +346,14 @@ dialog.shopping-assistant-panel[open] {
   scroll-snap-align: start;
 }
 
+.shopping-assistant-chat .sa-product--linked {
+  cursor: pointer;
+}
+
+.shopping-assistant-chat .sa-product > a[aria-hidden='true'] {
+  display: block;
+}
+
 .shopping-assistant-chat .sa-product-image {
   aspect-ratio: 1;
   background: #faf7f3;
