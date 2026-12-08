@@ -1,0 +1,540 @@
+/* Floating chat bubble */
+.shopping-assistant-launcher {
+  align-items: center;
+  background: var(--frescopa-color-brand, #a33532);
+  border: 0;
+  border-radius: 50%;
+  bottom: 24px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  height: 56px;
+  justify-content: center;
+  padding: 0;
+  position: fixed;
+  right: 24px;
+  transition: background-color 0.2s, transform 0.2s;
+  width: 56px;
+  z-index: 10001;
+}
+
+.shopping-assistant-launcher:hover {
+  background: var(--frescopa-color-text, #58181d);
+  transform: scale(1.05);
+}
+
+.shopping-assistant-launcher:focus-visible {
+  outline: 3px solid var(--frescopa-color-tertiary, #eba439);
+  outline-offset: 3px;
+}
+
+.shopping-assistant-launcher .sa-launcher-icon {
+  fill: currentcolor;
+  height: 28px;
+  width: 28px;
+}
+
+/* Outlined speech bubble with three dots */
+.shopping-assistant-launcher .sa-launcher-icon--chat path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.shopping-assistant-launcher .sa-launcher-icon--close,
+.shopping-assistant-launcher[aria-expanded='true'] .sa-launcher-icon--chat {
+  display: none;
+}
+
+.shopping-assistant-launcher[aria-expanded='true'] .sa-launcher-icon--close {
+  display: block;
+}
+
+/* Panel: sits above the bubble on the right, page stays usable */
+dialog.shopping-assistant-panel {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  bottom: 96px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
+  box-sizing: border-box;
+  height: auto;
+  inset-inline: auto 24px;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+  top: 24px;
+  width: min(400px, calc(100vw - 48px));
+  z-index: 10000;
+}
+
+dialog.shopping-assistant-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Chat layout (shared by the panel and the inline block) */
+.shopping-assistant-chat {
+  color: #2b2b2b;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 0;
+}
+
+.block.shopping-assistant .shopping-assistant-chat {
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  height: min(720px, 80vh);
+  margin: 0 auto;
+  max-width: 768px;
+  overflow: hidden;
+}
+
+.shopping-assistant-chat .sa-header {
+  align-items: flex-start;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  gap: 10px;
+  padding: 16px 12px 12px 20px;
+}
+
+.shopping-assistant-chat .sa-logo {
+  flex-shrink: 0;
+  height: 24px;
+  margin-top: 2px;
+  width: 32px;
+}
+
+.shopping-assistant-chat .sa-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shopping-assistant-chat .sa-title {
+  color: var(--frescopa-color-text, #58181d);
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shopping-assistant-chat .sa-subtitle {
+  color: #6d6d6d;
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+
+.shopping-assistant-chat .sa-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.shopping-assistant-chat .sa-icon-button {
+  background: transparent center / 18px no-repeat;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  height: 32px;
+  padding: 0;
+  width: 32px;
+}
+
+.shopping-assistant-chat .sa-icon-button:hover {
+  background-color: #f3f3f3;
+}
+
+.shopping-assistant-chat .sa-icon-button:focus-visible,
+.shopping-assistant-chat button:focus-visible,
+.shopping-assistant-chat a:focus-visible {
+  outline: 2px solid var(--frescopa-color-brand, #a33532);
+  outline-offset: 2px;
+}
+
+.shopping-assistant-chat .sa-reset {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2b2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+}
+
+.shopping-assistant-chat .sa-close {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2b2b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* Messages */
+.shopping-assistant-chat .sa-messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.shopping-assistant-chat .sa-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Pills in the brand colour so they read as actions, not as another message */
+.shopping-assistant-chat .sa-suggestion {
+  background: #fff;
+  border: 1px solid var(--frescopa-color-brand, #a33532);
+  border-radius: 999px;
+  color: var(--frescopa-color-brand, #a33532);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  text-align: left;
+}
+
+.shopping-assistant-chat .sa-suggestion:hover {
+  background: var(--frescopa-color-brand, #a33532);
+  color: #fff;
+}
+
+.shopping-assistant-chat .sa-message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopping-assistant-chat .sa-message--user {
+  align-items: flex-end;
+}
+
+.shopping-assistant-chat .sa-bubble {
+  border-radius: 12px;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+}
+
+.shopping-assistant-chat .sa-message--user .sa-bubble {
+  background: var(--frescopa-color-brand, #a33532);
+  color: #fff;
+}
+
+.shopping-assistant-chat .sa-message--assistant .sa-bubble {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  max-width: 100%;
+}
+
+.shopping-assistant-chat .sa-message--error .sa-bubble {
+  background: #fdf1f0;
+  border-color: #f2c4c1;
+  color: #8a1f1b;
+}
+
+.shopping-assistant-chat .sa-message--assistant.sa-welcome .sa-bubble {
+  background: var(--frescopa-color-background, #f4e9dc);
+  border-color: transparent;
+}
+
+.shopping-assistant-chat .sa-bubble p,
+.shopping-assistant-chat .sa-bubble ul,
+.shopping-assistant-chat .sa-bubble ol {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.shopping-assistant-chat .sa-bubble > :last-child {
+  margin-bottom: 0;
+}
+
+.shopping-assistant-chat .sa-bubble ul,
+.shopping-assistant-chat .sa-bubble ol {
+  padding-left: 20px;
+}
+
+.shopping-assistant-chat .sa-bubble li {
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+.shopping-assistant-chat .sa-bubble .sa-heading {
+  font-weight: 600;
+}
+
+.shopping-assistant-chat .sa-bubble a {
+  color: var(--frescopa-color-brand, #a33532);
+  text-decoration: underline;
+}
+
+.shopping-assistant-chat .sa-bubble code {
+  background: #f3f3f3;
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 1px 4px;
+}
+
+/* Typing indicator */
+.shopping-assistant-chat .sa-typing {
+  align-self: flex-start;
+  background: #f3f3f3;
+  border-radius: 12px;
+  flex-direction: row;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.shopping-assistant-chat .sa-typing span {
+  animation: sa-bounce 1.2s infinite ease-in-out;
+  background: #6d6d6d;
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+}
+
+.shopping-assistant-chat .sa-typing span:nth-child(2) { animation-delay: 0.15s; }
+.shopping-assistant-chat .sa-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes sa-bounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* Product cards: horizontal scroller */
+.shopping-assistant-chat .sa-products {
+  display: flex;
+  gap: 10px;
+  margin: 0 -20px;
+  overflow-x: auto;
+  padding: 2px 20px 8px;
+  scroll-padding-inline: 20px;
+  scroll-snap-type: x mandatory;
+}
+
+.shopping-assistant-chat .sa-product {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 180px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  scroll-snap-align: start;
+}
+
+.shopping-assistant-chat .sa-product-image {
+  aspect-ratio: 1;
+  background: #faf7f3;
+  border-radius: 8px;
+  object-fit: contain;
+  width: 100%;
+}
+
+.shopping-assistant-chat .sa-product-name {
+  -webkit-box-orient: vertical;
+  color: #2b2b2b;
+  display: -webkit-box;
+  font-size: 13px;
+  font-weight: 500;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  line-height: 1.35;
+  margin: 0;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.shopping-assistant-chat a.sa-product-name:hover {
+  color: var(--frescopa-color-brand, #a33532);
+  text-decoration: underline;
+}
+
+.shopping-assistant-chat .sa-product-price {
+  color: var(--frescopa-color-text, #58181d);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.shopping-assistant-chat .sa-product-price s {
+  color: #6d6d6d;
+  font-weight: 400;
+}
+
+.shopping-assistant-chat .sa-product-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shopping-assistant-chat .sa-option-group {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.shopping-assistant-chat .sa-option-group legend {
+  color: #6d6d6d;
+  font-size: 11px;
+  margin-bottom: 2px;
+  padding: 0;
+}
+
+.shopping-assistant-chat .sa-option {
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 999px;
+  color: #2b2b2b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+.shopping-assistant-chat .sa-option[aria-pressed='true'] {
+  background: var(--frescopa-color-background, #f4e9dc);
+  border-color: var(--frescopa-color-brand, #a33532);
+}
+
+.shopping-assistant-chat .sa-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.shopping-assistant-chat .sa-product-add {
+  background: var(--frescopa-color-brand, #a33532);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: auto;
+  padding: 8px 12px;
+}
+
+.shopping-assistant-chat .sa-product-add:hover {
+  background: var(--frescopa-color-text, #58181d);
+}
+
+.shopping-assistant-chat .sa-product-add:disabled {
+  background: #d9d9d9;
+  color: #6d6d6d;
+  cursor: not-allowed;
+}
+
+.shopping-assistant-chat .sa-product-add.is-loading {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.shopping-assistant-chat .sa-product-error {
+  color: #8a1f1b;
+  font-size: 11px;
+  margin: 0;
+}
+
+.shopping-assistant-chat .sa-product-error:empty {
+  display: none;
+}
+
+/* Composer */
+.shopping-assistant-chat .sa-composer {
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  display: flex;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 4px 4px 4px 12px;
+}
+
+.shopping-assistant-chat .sa-composer:focus-within {
+  border-color: var(--frescopa-color-brand, #a33532);
+}
+
+.shopping-assistant-chat .sa-input {
+  background: transparent;
+  border: 0;
+  color: #2b2b2b;
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+  outline: none;
+  padding: 8px 0;
+}
+
+.shopping-assistant-chat .sa-send {
+  background: var(--frescopa-color-brand, #a33532) center / 18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z'/%3E%3C/svg%3E");
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 36px;
+  width: 36px;
+}
+
+.shopping-assistant-chat .sa-send:disabled {
+  background-color: #d9d9d9;
+  cursor: default;
+}
+
+.shopping-assistant-chat .sa-disclaimer {
+  color: #6d6d6d;
+  font-size: 11px;
+  margin: 6px 16px 10px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopping-assistant-launcher,
+  .shopping-assistant-chat .sa-typing span {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Phones: full-screen panel with its own close button; hide the bubble while open */
+@media (width < 600px) {
+  dialog.shopping-assistant-panel {
+    border-radius: 0;
+    inset: 0;
+    width: 100vw;
+  }
+
+  .shopping-assistant-launcher {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .shopping-assistant-launcher[aria-expanded='true'] {
+    display: none;
+  }
+}

@@ -366,6 +366,13 @@ async function loadLazy(doc) {
     import('./acdl/adobe-client-data-layer.min.js'),
   ]);
 
+  if (!skipHeaderFooter) {
+    import(`${window.hlx.codeBasePath}/blocks/shopping-assistant/launcher.js`)
+      .then(({ default: initLauncher }) => initLauncher())
+      // eslint-disable-next-line no-console
+      .catch((e) => console.error('Shopping assistant failed to load', e));
+  }
+
   if (sessionStorage.getItem('acdl:debug')) {
     import('./acdl/validate.js');
   }
