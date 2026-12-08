@@ -59,6 +59,42 @@ function getAlloyInitPromise() {
   return window.frescopaAlloyInitPromise;
 }
 
+/**
+ * Loads alloy, the style config and the web agent, then renders Brand Concierge into `mount`.
+ * The web agent supports one instance per page, so later calls reuse the first bootstrap.
+ * @param {HTMLElement} mount Element with id `brand-concierge-mount`.
+ */
+export function mountConcierge(mount) {
+  if (!window.frescopaConciergeBootstrap) {
+    window.frescopaConciergeBootstrap = (async () => {
+      await Promise.all([
+        getAlloyInitPromise(),
+        loadScript(STYLE_CONFIG_SRC),
+        loadScript(CONCIERGE_MAIN_SRC),
+      ]);
+      const stylingConfigurations = window.styleConfiguration;
+      if (!stylingConfigurations) {
+        throw new Error(`Brand Concierge style configuration missing (${STYLE_CONFIG_SRC}).`);
+      }
+      if (typeof window.adobe?.concierge?.bootstrap !== 'function') {
+        throw new Error('Brand Concierge web agent (main.js) failed to load.');
+      }
+      await window.adobe.concierge.bootstrap({
+        instanceName: ALLOY_INSTANCE,
+        stylingConfigurations,
+        selector: `#${mount.id}`,
+        analytics: { tenantId: 'adobeshowcase' },
+        stickySession: false,
+      });
+    })().catch((err) => {
+      window.frescopaConciergeBootstrap = null;
+      // eslint-disable-next-line no-console
+      console.error('Brand Concierge failed to initialize.', err);
+    });
+  }
+  return window.frescopaConciergeBootstrap;
+}
+
 export default async function decorate(block) {
   const logoLink = document.createElement('a');
   logoLink.href = '/';
@@ -76,28 +112,5 @@ export default async function decorate(block) {
 
   block.replaceChildren(logoLink, mount);
 
-  try {
-    await Promise.all([
-      getAlloyInitPromise(),
-      loadScript(STYLE_CONFIG_SRC),
-      loadScript(CONCIERGE_MAIN_SRC),
-    ]);
-    const stylingConfigurations = window.styleConfiguration;
-    if (!stylingConfigurations) {
-      throw new Error(`Brand Concierge style configuration missing (${STYLE_CONFIG_SRC}).`);
-    }
-    if (typeof window.adobe?.concierge?.bootstrap !== 'function') {
-      throw new Error('Brand Concierge web agent (main.js) failed to load.');
-    }
-    await window.adobe.concierge.bootstrap({
-      instanceName: ALLOY_INSTANCE,
-      stylingConfigurations,
-      selector: '#brand-concierge-mount',
-      analytics: { tenantId: 'adobeshowcase' },
-      stickySession: false,
-    });
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error('Brand Concierge failed to initialize.', err);
-  }
+  await mountConcierge(mount);
 }

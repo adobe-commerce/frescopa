@@ -1,0 +1,85 @@
+dialog.brand-concierge-panel {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  bottom: 16px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 16%);
+  box-sizing: border-box;
+  height: auto;
+  inset-inline: auto 16px;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+  top: 16px;
+  width: min(420px, calc(100vw - 32px));
+  z-index: 11000;
+}
+
+dialog.brand-concierge-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-concierge-panel-minimize {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  height: 32px;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 32px;
+  z-index: 1;
+}
+
+.brand-concierge-panel-minimize::before {
+  background: #2b2b2b;
+  content: '';
+  height: 2px;
+  left: 10px;
+  position: absolute;
+  top: 15px;
+  width: 12px;
+}
+
+.brand-concierge-panel-minimize:hover {
+  background: #f3f3f3;
+}
+
+.brand-concierge-panel-minimize:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+.brand-concierge-panel #brand-concierge-mount {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding-top: 32px;
+}
+
+.brand-concierge-panel #brand-concierge-mount .brand-concierge-flex-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.brand-concierge-panel .bc-card__image {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (width < 600px) {
+  dialog.brand-concierge-panel {
+    border-radius: 0;
+    inset: 0;
+    width: 100vw;
+  }
+}

@@ -305,25 +305,36 @@ header nav .nav-tools-wrapper > button {
   width: 40px;
 }
 
-header nav .nav-tools a.nav-concierge-link {
-  background-image: url('../../icons/brand-concierge.svg');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 40px 40px;
-  border: unset;
-  box-sizing: border-box;
-  color: var(--color-brand-700);
+header nav .nav-tools button.nav-concierge-button {
+  align-items: center;
+  background: var(--color-brand-700);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
   cursor: pointer;
-  display: block;
-  height: 40px;
-  padding: 10px;
-  text-decoration: none;
-  width: 40px;
+  display: inline-flex;
+  font: 500 1.3rem/1 var(--type-base-font-family);
+  gap: 0.6rem;
+  height: 32px;
+  padding: 0 0.6rem 0 1.4rem;
+  white-space: nowrap;
 }
 
-header nav .nav-tools a.nav-concierge-link:focus-visible {
+header nav .nav-tools button.nav-concierge-button:hover {
+  background: var(--color-brand-600);
+}
+
+header nav .nav-tools button.nav-concierge-button:focus-visible {
   outline: 2px solid var(--color-brand-700);
   outline-offset: 2px;
+}
+
+header nav .nav-tools .nav-concierge-badge {
+  background: #fff;
+  border-radius: 999px;
+  color: var(--color-brand-700);
+  font-size: 1rem;
+  padding: 0.3rem 0.7rem;
 }
 
 header nav .nav-tools button.nav-cart-button {
