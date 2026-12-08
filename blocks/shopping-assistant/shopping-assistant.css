@@ -135,6 +135,9 @@ dialog.shopping-assistant-panel[open] {
   color: #6d6d6d;
   font-size: 13px;
   margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .shopping-assistant-chat .sa-actions {
