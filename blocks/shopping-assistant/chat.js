@@ -242,7 +242,7 @@ export default function createChat(container, { headerActions = [] } = {}) {
       pendingAfterSignIn = null;
       signInBusy = false;
       // eslint-disable-next-line no-use-before-define
-      if (pending) ask(pending.text, pending.suffix, { repeat: true });
+      if (pending) ask(pending.text, pending.suffix, { repeat: pending.repeat !== false });
     } catch (err) {
       push({ role: 'assistant', text: err.message || 'Sign-in failed.', error: true });
     } finally {
@@ -254,6 +254,12 @@ export default function createChat(container, { headerActions = [] } = {}) {
   const needsSignIn = (toolCalls) => toolCalls.some((call) => /identity_required/.test(
     String(call.observation_full ?? call.observation ?? ''),
   ));
+
+  /**
+   * The agent also asks to sign in in plain words, without calling a tool (for example at the
+   * start of checkout), pointing at the "Login button" of the server's own page.
+   */
+  const asksToSignIn = (answer) => /login button|authentication panel/i.test(answer);
 
   // The shopper can also edit the cart on the page itself while a pay card is open.
   import('@dropins/tools/event-bus.js')
@@ -288,6 +294,10 @@ export default function createChat(container, { headerActions = [] } = {}) {
       showPaymentWidget(reply.paymentWidget);
       if (needsSignIn(reply.toolCalls)) {
         pendingAfterSignIn = { text: message, suffix: backendSuffix };
+        showSignInPrompt();
+      } else if (asksToSignIn(answer)) {
+        // The agent waits for the shopper to say they are signed in, so tell it.
+        pendingAfterSignIn = { text: 'I have signed in.', suffix: '', repeat: false };
         showSignInPrompt();
       }
       // Only item changes refresh the mini cart. Email, shipping, billing and payment steps do
