@@ -1,7 +1,9 @@
 import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
 import renderGooglePay from './payment.js';
-import { extractCartId, isCartModification, sendChatMessage } from './api.js';
+import {
+  extractCartId, isCartModification, rememberCartFromToolCalls, sendChatMessage,
+} from './api.js';
 
 const STORAGE_KEY = 'shopping-assistant:conversation';
 const MAX_MESSAGES = 50;
@@ -36,9 +38,23 @@ function saveState(state) {
 }
 
 /**
- * Reloads the page so the mini cart and cart count show the agent's change, like the
- * Shopping Buddy extension does. The panel reopens and the conversation is restored
- * from sessionStorage after the reload.
+ * Updates the mini cart and cart count in place after the agent changed the cart (the cart
+ * id it created was already stored in the cart cookie), so the page does not reload.
+ */
+async function refreshMiniCart() {
+  try {
+    const { refreshCart } = await import('@dropins/storefront-cart/api.js');
+    await refreshCart();
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.warn('Shopping assistant: could not refresh the cart', e);
+  }
+}
+
+/**
+ * Reloads the page after a payment: the paid cart no longer exists and the cart code cannot
+ * show an emptied cart in place. The panel reopens and the conversation is restored from
+ * sessionStorage.
  */
 function reloadToRefreshCart() {
   setTimeout(() => window.location.reload(), 1000);
@@ -200,14 +216,14 @@ export default function createChat(container, { headerActions = [] } = {}) {
     try {
       const reply = await sendChatMessage(`${message}${backendSuffix}`, state.history);
       const { text: answer } = extractCartId(reply.response);
+      if (isCartModification(reply.toolCalls)) rememberCartFromToolCalls(reply.toolCalls);
       typing.remove();
       push({ role: 'assistant', text: answer, products: reply.products });
       state.history.push([message, answer]);
       saveState(state);
       showPaymentWidget(reply.paymentWidget);
-      // Checkout steps also change the cart; reloading would destroy the live pay button,
-      // so the cart is refreshed after payment instead.
-      if (!reply.paymentWidget && isCartModification(reply.toolCalls)) reloadToRefreshCart();
+      // Checkout steps also change the cart; the cart is refreshed after payment instead.
+      if (!reply.paymentWidget && isCartModification(reply.toolCalls)) await refreshMiniCart();
     } catch (err) {
       typing.remove();
       push({ role: 'assistant', text: 'Sorry, I could not reach the shopping assistant. Please try again.', error: true });
@@ -238,5 +254,5 @@ export default function createChat(container, { headerActions = [] } = {}) {
 
   renderAll();
   updateComposer();
-  return { focus: () => input.focus() };
+  return { focus: () => input.focus(), scrollToEnd };
 }

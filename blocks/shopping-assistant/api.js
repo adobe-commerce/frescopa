@@ -37,6 +37,26 @@ export function extractCartId(text = '') {
   return { text: text.replace(CART_ID_TAG, '').trim(), cartId };
 }
 
+/**
+ * Stores the cart id from the agent's cart tool results. The model does not always add the
+ * `<CART_ID>` tag, but the tool result always carries the id.
+ */
+export function rememberCartFromToolCalls(toolCalls = []) {
+  const current = getCookie(CART_COOKIE);
+  [...toolCalls].reverse().some((call) => {
+    try {
+      const raw = call.observation_full ?? call.observation;
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const cartId = data?.cartId || data?.cart?.id;
+      if (cartId && cartId !== current) storeCartId(cartId);
+      return Boolean(cartId);
+    } catch (e) {
+      // Truncated or non-JSON observation: nothing to read here.
+      return false;
+    }
+  });
+}
+
 /** True when the agent changed the cart or placed an order (read-only `get_cart` excluded). */
 export function isCartModification(toolCalls = []) {
   return toolCalls.some(({ tool_name: name = '' }) => {

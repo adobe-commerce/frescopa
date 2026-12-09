@@ -49,6 +49,8 @@ export async function openPanel() {
   if (!panel) await createPanel();
   if (!panel.open) panel.show();
   setOpenState(true);
+  // The chat was drawn while the panel was hidden (no height), so scroll once it is visible.
+  chat.scrollToEnd();
   chat.focus();
 }
 
