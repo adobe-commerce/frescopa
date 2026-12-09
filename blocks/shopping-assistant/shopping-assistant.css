@@ -499,6 +499,10 @@ dialog.shopping-assistant-panel[open] {
   font-weight: 600;
 }
 
+.shopping-assistant-chat .sa-pay--expired .sa-pay-total {
+  opacity: 0.45;
+}
+
 .shopping-assistant-chat .sa-pay-button.is-disabled {
   opacity: 0.5;
   pointer-events: none;

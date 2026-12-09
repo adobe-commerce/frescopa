@@ -74,19 +74,46 @@ export function isOrderPlaced(toolCalls = []) {
   return calledTools(toolCalls).includes('place_order');
 }
 
+const CHAT_TIMEOUT_MS = 120000;
+const PAYMENT_REQUEST_TIMEOUT_MS = 60000;
+const PAYMENT_COMPLETE_TIMEOUT_MS = 90000;
+
+/** POSTs JSON and gives up after `timeoutMs`, so a hung server cannot freeze the chat. */
+async function postJson(path, body, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(`${ENDPOINT}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const data = await resp.json().catch(() => ({}));
+    return { resp, data };
+  } catch (err) {
+    if (!controller.signal.aborted) throw err;
+    const timeout = new Error('The shopping assistant server took too long to answer.');
+    timeout.name = 'TimeoutError';
+    throw timeout;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * @param {string} message Shopper text (or an "Add this SKU to cart" instruction).
  * @param {Array<[string, string]>} history Previous [user, assistant] pairs.
  * @returns {Promise<{response: string, products: Array, toolCalls: Array, paymentWidget: ?Object}>}
+ *   Rejects with a `TimeoutError` when the server does not answer in time; the request may
+ *   still have been carried out (for example an add to cart).
  */
-export async function sendChatMessage(message, history, { signal } = {}) {
-  const resp = await fetch(`${ENDPOINT}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: buildBackendMessage(message), history }),
-    signal,
-  });
-  const data = await resp.json().catch(() => ({}));
+export async function sendChatMessage(message, history) {
+  const { resp, data } = await postJson(
+    '/api/chat',
+    { message: buildBackendMessage(message), history },
+    CHAT_TIMEOUT_MS,
+  );
   if (!resp.ok || !data.success) {
     throw new Error(data.error || `Shopping assistant request failed (${resp.status})`);
   }
@@ -99,15 +126,25 @@ export async function sendChatMessage(message, history, { signal } = {}) {
   };
 }
 
-async function postPayment(path, body) {
-  const resp = await fetch(`${ENDPOINT}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await resp.json().catch(() => ({}));
+/**
+ * @param {boolean} chargeMayHaveHappened When the request never got a clear answer (timeout or
+ *   dropped connection) the charge may have gone through, so the shopper must check orders
+ *   before retrying instead of being told to try again.
+ */
+async function postPayment(path, body, timeoutMs, chargeMayHaveHappened) {
+  let result;
+  try {
+    result = await postJson(path, body, timeoutMs);
+  } catch (err) {
+    const error = new Error(err.name === 'TimeoutError'
+      ? 'The payment server took too long to answer.'
+      : 'Could not reach the payment server.');
+    error.outcomeUnknown = chargeMayHaveHappened;
+    throw error;
+  }
+  const { resp, data } = result;
   if (resp.status === 404) {
-    throw new Error('Google Pay is not available on the shopping assistant server yet.');
+    throw new Error('Google Pay is not available on the shopping assistant server.');
   }
   if (!resp.ok || !data.success) {
     const error = new Error(data.error || 'Payment request failed');
@@ -120,15 +157,21 @@ async function postPayment(path, body) {
 
 /** Google Pay PaymentDataRequest pieces (config and the cart total) for a cart. */
 export async function requestGooglePay(cartId) {
-  const data = await postPayment('/api/payments/google-pay/request', { cart_id: cartId });
+  const data = await postPayment(
+    '/api/payments/google-pay/request',
+    { cart_id: cartId },
+    PAYMENT_REQUEST_TIMEOUT_MS,
+    false,
+  );
   return data.payment_request;
 }
 
 /** Settles the cart with the Google Pay token and places the order. */
 export function completeGooglePay(cartId, paymentMethodData, email) {
-  return postPayment('/api/payments/google-pay/complete', {
-    cart_id: cartId,
-    payment_method_data: paymentMethodData,
-    email: email || null,
-  });
+  return postPayment(
+    '/api/payments/google-pay/complete',
+    { cart_id: cartId, payment_method_data: paymentMethodData, email: email || null },
+    PAYMENT_COMPLETE_TIMEOUT_MS,
+    true,
+  );
 }

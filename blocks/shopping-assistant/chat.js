@@ -1,6 +1,6 @@
 import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
-import renderGooglePay from './payment.js';
+import renderGooglePay, { expirePaymentCard } from './payment.js';
 import {
   extractCartId, isCartItemChange, isOrderPlaced, rememberCartFromToolCalls, sendChatMessage,
 } from './api.js';
@@ -200,11 +200,22 @@ export default function createChat(container, { headerActions = [] } = {}) {
     scrollToEnd();
   }
 
+  /** A pay card shows the total at the time it was made, so it must not outlive a change. */
+  const expirePayCards = () => log.querySelectorAll('.sa-pay').forEach(expirePaymentCard);
+
+  // The shopper can also edit the cart on the page itself while a pay card is open.
+  import('@dropins/tools/event-bus.js')
+    .then(({ events }) => events.on('cart/updated', expirePayCards))
+    .catch(() => {
+      // Without the event bus the card still expires when the conversation moves on.
+    });
+
   async function ask(text, backendSuffix = '') {
     const message = text.trim();
     if (!message || busy) return;
     busy = true;
     updateComposer();
+    expirePayCards();
     push({ role: 'user', text: message });
 
     const typing = el('div', 'sa-message sa-message--assistant sa-typing');
@@ -225,12 +236,21 @@ export default function createChat(container, { headerActions = [] } = {}) {
       // Only item changes refresh the mini cart. Email, shipping, billing and payment steps do
       // not, and a placed order empties the cart, which needs a reload to show.
       if (isOrderPlaced(reply.toolCalls) && !reply.paymentWidget) reloadToRefreshCart();
-      else if (isCartItemChange(reply.toolCalls)) await refreshMiniCart();
+      else if (isCartItemChange(reply.toolCalls)) refreshMiniCart();
     } catch (err) {
       typing.remove();
-      push({ role: 'assistant', text: 'Sorry, I could not reach the shopping assistant. Please try again.', error: true });
+      const timedOut = err.name === 'TimeoutError';
+      push({
+        role: 'assistant',
+        text: timedOut
+          ? 'The assistant is taking too long to answer. It may still have completed your last request, so please check your cart before trying again.'
+          : 'Sorry, I could not reach the shopping assistant. Please try again.',
+        error: true,
+      });
       // eslint-disable-next-line no-console
       console.error('Shopping assistant request failed', err);
+      // The server may have changed the cart before it stopped answering.
+      if (timedOut) refreshMiniCart();
     } finally {
       busy = false;
       updateComposer();
