@@ -60,15 +60,14 @@ dialog.shopping-assistant-panel {
   bottom: 96px;
   box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
   box-sizing: border-box;
-  height: auto;
+  height: max(480px, 66vh);
   inset-inline: auto 24px;
   margin: 0;
-  max-height: none;
+  max-height: calc(100vh - 120px);
   max-width: none;
   overflow: hidden;
   padding: 0;
   position: fixed;
-  top: 24px;
   width: min(400px, calc(100vw - 48px));
   z-index: 10000;
 }
@@ -584,7 +583,9 @@ dialog.shopping-assistant-panel[open] {
 @media (width < 600px) {
   dialog.shopping-assistant-panel {
     border-radius: 0;
+    height: auto;
     inset: 0;
+    max-height: none;
     width: 100vw;
   }
 
