@@ -1,6 +1,7 @@
 import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
 import renderGooglePay, { expirePaymentCard } from './payment.js';
+import signInWithPopup from './auth.js';
 import {
   extractCartId, isCartItemChange, isOrderPlaced, rememberCartFromToolCalls, sendChatMessage,
 } from './api.js';
@@ -203,6 +204,57 @@ export default function createChat(container, { headerActions = [] } = {}) {
   /** A pay card shows the total at the time it was made, so it must not outlive a change. */
   const expirePayCards = () => log.querySelectorAll('.sa-pay').forEach(expirePaymentCard);
 
+  // --- Sign-in -------------------------------------------------------------------------
+  let signInBusy = false;
+  // The request that needed sign-in, sent again once the shopper has signed in.
+  let pendingAfterSignIn = null;
+
+  /** Not saved with the conversation: it only matters while the request is waiting. */
+  function showSignInPrompt() {
+    log.querySelectorAll('.sa-signin-prompt').forEach((previous) => previous.remove());
+    const card = el('div', 'sa-signin-prompt');
+    const button = el('button', 'sa-signin-prompt-button', 'Sign in to continue');
+    button.type = 'button';
+    // eslint-disable-next-line no-use-before-define
+    button.addEventListener('click', () => handleSignIn());
+    card.append(el('p', '', 'To do that I need you to sign in first.'), button);
+    log.append(card);
+    scrollToEnd();
+  }
+
+  async function handleSignIn() {
+    if (signInBusy) return;
+    signInBusy = true;
+    try {
+      const ok = await signInWithPopup();
+      if (!ok) {
+        push({ role: 'assistant', text: 'Sign-in was not completed. Ask me again whenever you want to sign in.' });
+        return;
+      }
+      log.querySelectorAll('.sa-signin-prompt').forEach((previous) => previous.remove());
+      // The sign-in page ran on this site, so the shopper is signed in here too. Let the
+      // header and the cart drop-in pick that up without a reload.
+      import('@dropins/tools/event-bus.js')
+        .then(({ events }) => events.emit('authenticated', true))
+        .catch(() => {});
+      push({ role: 'assistant', text: 'You are signed in. How can I help?' });
+      const pending = pendingAfterSignIn;
+      pendingAfterSignIn = null;
+      signInBusy = false;
+      // eslint-disable-next-line no-use-before-define
+      if (pending) ask(pending.text, pending.suffix, { repeat: true });
+    } catch (err) {
+      push({ role: 'assistant', text: err.message || 'Sign-in failed.', error: true });
+    } finally {
+      signInBusy = false;
+    }
+  }
+
+  /** True when a tool answered that the shopper has to sign in first. */
+  const needsSignIn = (toolCalls) => toolCalls.some((call) => /identity_required/.test(
+    String(call.observation_full ?? call.observation ?? ''),
+  ));
+
   // The shopper can also edit the cart on the page itself while a pay card is open.
   import('@dropins/tools/event-bus.js')
     .then(({ events }) => events.on('cart/updated', expirePayCards))
@@ -210,13 +262,14 @@ export default function createChat(container, { headerActions = [] } = {}) {
       // Without the event bus the card still expires when the conversation moves on.
     });
 
-  async function ask(text, backendSuffix = '') {
+  async function ask(text, backendSuffix = '', { repeat = false } = {}) {
     const message = text.trim();
     if (!message || busy) return;
     busy = true;
     updateComposer();
     expirePayCards();
-    push({ role: 'user', text: message });
+    // A resent request is not shown twice: the first copy is already in the conversation.
+    if (!repeat) push({ role: 'user', text: message });
 
     const typing = el('div', 'sa-message sa-message--assistant sa-typing');
     typing.setAttribute('aria-label', 'Assistant is typing');
@@ -233,6 +286,10 @@ export default function createChat(container, { headerActions = [] } = {}) {
       state.history.push([message, answer]);
       saveState(state);
       showPaymentWidget(reply.paymentWidget);
+      if (needsSignIn(reply.toolCalls)) {
+        pendingAfterSignIn = { text: message, suffix: backendSuffix };
+        showSignInPrompt();
+      }
       // Only item changes refresh the mini cart. Email, shipping, billing and payment steps do
       // not, and a placed order empties the cart, which needs a reload to show.
       if (isOrderPlaced(reply.toolCalls) && !reply.paymentWidget) reloadToRefreshCart();

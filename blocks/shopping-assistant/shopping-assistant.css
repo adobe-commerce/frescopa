@@ -174,6 +174,38 @@ dialog.shopping-assistant-panel[open] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2b2b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
 }
 
+/* Sign-in prompt */
+.shopping-assistant-chat .sa-signin-prompt {
+  background: #fff;
+  border: 1px solid var(--frescopa-color-tertiary, #eba439);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.shopping-assistant-chat .sa-signin-prompt p {
+  font-size: 14px;
+  margin: 0;
+}
+
+.shopping-assistant-chat .sa-signin-prompt-button {
+  background: var(--frescopa-color-brand, #a33532);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 14px;
+}
+
+.shopping-assistant-chat .sa-signin-prompt-button:hover {
+  background: var(--frescopa-color-text, #58181d);
+}
+
 /* Messages */
 .shopping-assistant-chat .sa-messages {
   display: flex;

@@ -78,15 +78,15 @@ const CHAT_TIMEOUT_MS = 120000;
 const PAYMENT_REQUEST_TIMEOUT_MS = 60000;
 const PAYMENT_COMPLETE_TIMEOUT_MS = 90000;
 
-/** POSTs JSON and gives up after `timeoutMs`, so a hung server cannot freeze the chat. */
-async function postJson(path, body, timeoutMs) {
+/** Sends JSON and gives up after `timeoutMs`, so a hung server cannot freeze the chat. */
+async function postJson(path, body, timeoutMs, method = 'POST') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const resp = await fetch(`${ENDPOINT}${path}`, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: method === 'GET' ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
     const data = await resp.json().catch(() => ({}));
@@ -174,4 +174,47 @@ export function completeGooglePay(cartId, paymentMethodData, email) {
     PAYMENT_COMPLETE_TIMEOUT_MS,
     true,
   );
+}
+
+const AUTH_TIMEOUT_MS = 20000;
+
+/**
+ * Sign-in state of the assistant server. `available` is false when the server has no sign-in
+ * routes (or cannot be reached), in which case the sign-in controls stay hidden.
+ * @returns {Promise<{available: boolean, configured?: boolean, authenticated?: boolean}>}
+ */
+export async function getAuthStatus() {
+  try {
+    const { resp, data } = await postJson('/api/auth/status', null, AUTH_TIMEOUT_MS, 'GET');
+    if (!resp.ok) return { available: false };
+    return {
+      available: true,
+      configured: data.configured !== false,
+      authenticated: Boolean(data.authenticated),
+    };
+  } catch (err) {
+    return { available: false };
+  }
+}
+
+/**
+ * Starts the OAuth sign-in on the server and returns the page to open in the popup. The client
+ * id and secret live in the server's settings, so nothing secret is ever sent from the page.
+ * @returns {Promise<string>} The authorize URL.
+ */
+export async function startLogin() {
+  const { resp, data } = await postJson('/api/auth/login', { client_id: '', client_secret: '' }, AUTH_TIMEOUT_MS);
+  if (resp.status === 404) {
+    throw new Error('Sign-in is not available on the shopping assistant server.');
+  }
+  if (!resp.ok || !data.success || !data.authorize_url) {
+    throw new Error(data.error || 'Could not start the sign-in.');
+  }
+  return data.authorize_url;
+}
+
+/** Ends the server's sign-in. The shopper's own session on the site is not touched. */
+export async function logout() {
+  const { resp } = await postJson('/api/auth/logout', {}, AUTH_TIMEOUT_MS);
+  if (!resp.ok) throw new Error('Could not sign out.');
 }
