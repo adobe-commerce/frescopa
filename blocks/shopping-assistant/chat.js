@@ -2,7 +2,7 @@ import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
 import renderGooglePay from './payment.js';
 import {
-  extractCartId, isCartModification, rememberCartFromToolCalls, sendChatMessage,
+  extractCartId, isCartItemChange, isOrderPlaced, rememberCartFromToolCalls, sendChatMessage,
 } from './api.js';
 
 const STORAGE_KEY = 'shopping-assistant:conversation';
@@ -216,14 +216,16 @@ export default function createChat(container, { headerActions = [] } = {}) {
     try {
       const reply = await sendChatMessage(`${message}${backendSuffix}`, state.history);
       const { text: answer } = extractCartId(reply.response);
-      if (isCartModification(reply.toolCalls)) rememberCartFromToolCalls(reply.toolCalls);
+      if (isCartItemChange(reply.toolCalls)) rememberCartFromToolCalls(reply.toolCalls);
       typing.remove();
       push({ role: 'assistant', text: answer, products: reply.products });
       state.history.push([message, answer]);
       saveState(state);
       showPaymentWidget(reply.paymentWidget);
-      // Checkout steps also change the cart; the cart is refreshed after payment instead.
-      if (!reply.paymentWidget && isCartModification(reply.toolCalls)) await refreshMiniCart();
+      // Only item changes refresh the mini cart. Email, shipping, billing and payment steps do
+      // not, and a placed order empties the cart, which needs a reload to show.
+      if (isOrderPlaced(reply.toolCalls) && !reply.paymentWidget) reloadToRefreshCart();
+      else if (isCartItemChange(reply.toolCalls)) await refreshMiniCart();
     } catch (err) {
       typing.remove();
       push({ role: 'assistant', text: 'Sorry, I could not reach the shopping assistant. Please try again.', error: true });

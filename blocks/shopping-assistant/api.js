@@ -57,12 +57,21 @@ export function rememberCartFromToolCalls(toolCalls = []) {
   });
 }
 
-/** True when the agent changed the cart or placed an order (read-only `get_cart` excluded). */
-export function isCartModification(toolCalls = []) {
-  return toolCalls.some(({ tool_name: name = '' }) => {
-    const tool = name.toLowerCase();
-    return (tool.includes('cart') && tool !== 'get_cart') || tool === 'place_order';
-  });
+const CART_ITEM_TOOLS = ['add_to_cart', 'remove_from_cart', 'update_cart_items', 'merge_guest_cart'];
+
+const calledTools = (toolCalls) => toolCalls.map(({ tool_name: name = '' }) => name.toLowerCase());
+
+/**
+ * True when the agent added, removed or updated cart items. Shipping, billing, email and
+ * payment steps do not change what is in the cart, so they are deliberately not listed.
+ */
+export function isCartItemChange(toolCalls = []) {
+  return calledTools(toolCalls).some((tool) => CART_ITEM_TOOLS.includes(tool));
+}
+
+/** True when the agent placed an order, which empties the cart. */
+export function isOrderPlaced(toolCalls = []) {
+  return calledTools(toolCalls).includes('place_order');
 }
 
 /**
