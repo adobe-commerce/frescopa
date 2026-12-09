@@ -177,7 +177,10 @@ export default function createChat(container, { headerActions = [] } = {}) {
   function showPaymentWidget(widget) {
     if (widget?.type !== 'google_pay' || !widget.cart_id) return;
     log.querySelectorAll('.sa-pay').forEach((previous) => previous.remove());
-    log.append(renderGooglePay(widget.cart_id, reportPayment));
+    const card = renderGooglePay(widget.cart_id, reportPayment);
+    log.append(card);
+    // The card grows once the total and the Google Pay button arrive; keep it in view.
+    new ResizeObserver(scrollToEnd).observe(card);
     scrollToEnd();
   }
 
