@@ -102,6 +102,14 @@
   outline-offset: -2px;
 }
 
+/* The site's link styles underline links on hover; the menu rows must not */
+.sa-launcher-menu .sa-launcher-option,
+.sa-launcher-menu .sa-launcher-option:hover,
+.sa-launcher-menu .sa-launcher-option:focus-visible {
+  letter-spacing: normal;
+  text-decoration: none;
+}
+
 .sa-launcher-option-icon {
   align-items: center;
   border-radius: 10px;
