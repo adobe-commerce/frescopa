@@ -1,7 +1,4 @@
 import { loadCSS } from '../../scripts/aem.js';
-import { rootLink } from '../../scripts/scripts.js';
-
-const BRAND_CONCIERGE_PATH = '/brand-concierge';
 
 const CHAT_ICON = '<svg class="sa-launcher-icon sa-launcher-icon--chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/></svg>';
 const CLOSE_ICON = '<svg class="sa-launcher-icon sa-launcher-icon--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -29,9 +26,9 @@ function createOption(tag, className, icon, title, description) {
 
 /**
  * Adds the "Need help?" pill (bottom right). It opens a small menu with the Frescopa Assistant,
- * which opens the shopping assistant panel, and Ask Frescopa, which goes to the Brand Concierge
- * page. The chat itself is only loaded when the assistant is chosen, or when it was open on
- * the previous page.
+ * which opens the shopping assistant panel, and Ask Frescopa, which opens the Brand Concierge
+ * panel. Each chat is only loaded when it is chosen, or when the assistant was open on the
+ * previous page.
  */
 export default async function initLauncher() {
   if (document.querySelector('.shopping-assistant-launcher')) return;
@@ -51,13 +48,13 @@ export default async function initLauncher() {
   );
   assistant.type = 'button';
   const ask = createOption(
-    'a',
+    'button',
     'sa-launcher-option--ask',
     SPARKLE_ICON,
     'Ask Frescopa',
     '<em>See Brand Concierge-Commerce skills in action.</em> Get coffee advice, gift ideas and answers about our brand.',
   );
-  ask.href = rootLink(BRAND_CONCIERGE_PATH);
+  ask.type = 'button';
   menu.append(assistant, ask);
 
   const launcher = document.createElement('button');
@@ -96,6 +93,22 @@ export default async function initLauncher() {
     setMenu(false);
     const { openPanel } = await import('./assistant-panel.js');
     openPanel();
+  });
+
+  ask.addEventListener('click', async () => {
+    setMenu(false);
+    if (assistantOpen) {
+      const { togglePanel } = await import('./assistant-panel.js');
+      togglePanel();
+    }
+    const { openPanel } = await import('../brand-concierge/concierge-panel.js');
+    openPanel();
+  });
+
+  // The Brand Concierge panel covers the corner of the pill, so the pill steps aside meanwhile.
+  document.addEventListener('brand-concierge:toggle', ({ detail }) => {
+    launcher.hidden = detail.open;
+    if (detail.open) setMenu(false);
   });
 
   document.addEventListener('click', (e) => {

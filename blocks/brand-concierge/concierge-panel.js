@@ -55,6 +55,7 @@ function setExpanded(expanded) {
   document.querySelectorAll('[aria-controls="brand-concierge-panel"]').forEach((trigger) => {
     trigger.setAttribute('aria-expanded', String(expanded));
   });
+  document.dispatchEvent(new CustomEvent('brand-concierge:toggle', { detail: { open: expanded } }));
 }
 
 function closePanel() {
