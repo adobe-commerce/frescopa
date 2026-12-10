@@ -190,10 +190,10 @@ dialog.shopping-assistant-panel {
   bottom: 96px;
   box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
   box-sizing: border-box;
-  height: max(480px, 66vh);
+  height: max(480px, 78vh);
   inset-inline: auto 24px;
   margin: 0;
-  max-height: calc(100vh - 120px);
+  max-height: min(calc(100vh - 120px), max(480px, calc(100vh - 212px)));
   max-width: none;
   overflow: hidden;
   padding: 0;
