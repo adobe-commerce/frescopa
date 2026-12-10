@@ -19,6 +19,7 @@ import {
 import { trackHistory } from './commerce.js';
 import initializeDropins from './initializers/index.js';
 import { initializeConfig, getRootPath, getListOfRootPaths } from './configs.js';
+import { OAUTH_REQUEST_STORAGE_KEY } from './constants.js';
 
 import {
   runExperimentation,
@@ -365,6 +366,25 @@ async function loadLazy(doc) {
     loadFonts(),
     import('./acdl/adobe-client-data-layer.min.js'),
   ]);
+
+  // The assistant sign-in popup inherits sessionStorage and must show only the form. A stored
+  // request counts only until it expires, so an abandoned sign-in does not hide the assistant.
+  let hasPendingOauthRequest = false;
+  try {
+    hasPendingOauthRequest = JSON.parse(sessionStorage.getItem(OAUTH_REQUEST_STORAGE_KEY))
+      ?.expires > Date.now();
+  } catch (error) {
+    // Unreadable value: treated as no request.
+  }
+  const isOauthPage = new URLSearchParams(window.location.search).get('response_type') === 'code'
+    || hasPendingOauthRequest;
+
+  if (!skipHeaderFooter && !isOauthPage) {
+    import(`${window.hlx.codeBasePath}/blocks/shopping-assistant/launcher.js`)
+      .then(({ default: initLauncher }) => initLauncher())
+      // eslint-disable-next-line no-console
+      .catch((e) => console.error('Shopping assistant failed to load', e));
+  }
 
   if (sessionStorage.getItem('acdl:debug')) {
     import('./acdl/validate.js');
