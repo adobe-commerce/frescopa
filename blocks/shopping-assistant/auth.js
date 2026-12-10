@@ -1,10 +1,15 @@
-import { getAuthStatus, rememberSignIn, startLogin } from './api.js';
+import {
+  getAuthStatus, getSiteToken, rememberSignIn, startLogin,
+} from './api.js';
 
 const POLL_MS = 1500;
 const MAX_WAIT_MS = 5 * 60 * 1000;
 // The sign-in page closes itself a moment after the server stores the login, so after the
 // popup closes the status is checked a few more times before giving up.
 const CHECKS_AFTER_CLOSE = 3;
+
+const SILENT_POLL_MS = 500;
+const SILENT_MAX_WAIT_MS = 12000;
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -53,5 +58,53 @@ export default async function signInWithPopup() {
     }
   }
   if (!popup.closed) popup.close();
+  return false;
+}
+
+let silentAttemptFor;
+
+/**
+ * Signs the assistant in when the shopper is already signed in on the site. The site's sign-in
+ * page answers an OAuth request without showing anything when the shopper is signed in, so it
+ * runs in a hidden frame and needs no click. Tried once per site session; on failure the shopper
+ * can still sign in from the chat.
+ *
+ * @returns {Promise<boolean>} True when the assistant is signed in afterwards.
+ */
+export async function signInIfSignedInOnSite() {
+  const siteToken = getSiteToken();
+  if (!siteToken) {
+    silentAttemptFor = undefined;
+    return false;
+  }
+  if (silentAttemptFor === siteToken) return false;
+  silentAttemptFor = siteToken;
+
+  const status = await getAuthStatus();
+  if (status.authenticated) return true;
+  if (!status.available || !status.configured) return false;
+
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  try {
+    frame.src = await startLogin();
+    document.body.append(frame);
+    const started = Date.now();
+    while (Date.now() - started < SILENT_MAX_WAIT_MS) {
+      // eslint-disable-next-line no-await-in-loop
+      await sleep(SILENT_POLL_MS);
+      // eslint-disable-next-line no-await-in-loop
+      if ((await getAuthStatus()).authenticated) {
+        rememberSignIn();
+        return true;
+      }
+    }
+  } catch (err) {
+    // The shopper keeps chatting; the chat offers the sign-in button when it is needed.
+  } finally {
+    frame.remove();
+  }
   return false;
 }
