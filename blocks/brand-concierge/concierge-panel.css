@@ -2,20 +2,19 @@ dialog.brand-concierge-panel {
   background: #fff;
   border: 1px solid #e6e6e6;
   border-radius: 12px;
-  bottom: 12px;
-  box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+  bottom: 96px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
   box-sizing: border-box;
-  height: auto;
-  inset-inline: auto 12px;
+  height: max(480px, 66vh);
+  inset-inline: auto 24px;
   margin: 0;
-  max-height: none;
+  max-height: calc(100vh - 120px);
   max-width: none;
   overflow: hidden;
   padding: 0;
   position: fixed;
-  top: 12px;
-  width: min(380px, calc(100vw - 24px));
-  z-index: 11000;
+  width: min(400px, calc(100vw - 48px));
+  z-index: 10000;
 }
 
 dialog.brand-concierge-panel[open] {
@@ -125,7 +124,9 @@ dialog.brand-concierge-panel[open] {
 @media (width < 600px) {
   dialog.brand-concierge-panel {
     border-radius: 0;
+    height: auto;
     inset: 0;
+    max-height: none;
     width: 100vw;
   }
 }

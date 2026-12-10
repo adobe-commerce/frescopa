@@ -66,50 +66,44 @@ export default async function initLauncher() {
   launcher.innerHTML = `${CHAT_ICON}${CLOSE_ICON}<span class="sa-launcher-label">Need help?</span>`;
   const label = launcher.querySelector('.sa-launcher-label');
 
-  let assistantOpen = false;
+  // Which panel is open, if any: the pill closes it, so its label says so.
+  let openKind = null;
   const setMenu = (open) => {
     menu.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
   };
 
-  // While the assistant panel is open the pill closes it, so the label says so.
-  document.addEventListener('shopping-assistant:toggle', ({ detail }) => {
-    assistantOpen = detail.open;
-    launcher.classList.toggle('is-assistant-open', assistantOpen);
-    label.textContent = assistantOpen ? 'Close' : 'Need help?';
-    if (assistantOpen) setMenu(false);
-  });
+  const setOpenKind = (kind, open) => {
+    if (open) openKind = kind;
+    else if (openKind === kind) openKind = null;
+    launcher.classList.toggle('is-assistant-open', !!openKind);
+    label.textContent = openKind ? 'Close' : 'Need help?';
+    if (openKind) setMenu(false);
+  };
+  document.addEventListener('shopping-assistant:toggle', ({ detail }) => setOpenKind('assistant', detail.open));
+  document.addEventListener('brand-concierge:toggle', ({ detail }) => setOpenKind('concierge', detail.open));
+
+  const loadPanel = (kind) => (kind === 'assistant'
+    ? import('./assistant-panel.js')
+    : import('../brand-concierge/concierge-panel.js'));
+
+  // Only one panel is open at a time: choosing the other one closes the open one first.
+  const openOnly = async (kind) => {
+    setMenu(false);
+    if (openKind && openKind !== kind) (await loadPanel(openKind)).togglePanel();
+    (await loadPanel(kind)).openPanel();
+  };
 
   launcher.addEventListener('click', async () => {
-    if (assistantOpen) {
-      const { togglePanel } = await import('./assistant-panel.js');
-      togglePanel();
+    if (openKind) {
+      (await loadPanel(openKind)).togglePanel();
       return;
     }
     setMenu(menu.hidden);
   });
 
-  assistant.addEventListener('click', async () => {
-    setMenu(false);
-    const { openPanel } = await import('./assistant-panel.js');
-    openPanel();
-  });
-
-  ask.addEventListener('click', async () => {
-    setMenu(false);
-    if (assistantOpen) {
-      const { togglePanel } = await import('./assistant-panel.js');
-      togglePanel();
-    }
-    const { openPanel } = await import('../brand-concierge/concierge-panel.js');
-    openPanel();
-  });
-
-  // The Brand Concierge panel covers the corner of the pill, so the pill steps aside meanwhile.
-  document.addEventListener('brand-concierge:toggle', ({ detail }) => {
-    launcher.hidden = detail.open;
-    if (detail.open) setMenu(false);
-  });
+  assistant.addEventListener('click', () => openOnly('assistant'));
+  ask.addEventListener('click', () => openOnly('concierge'));
 
   document.addEventListener('click', (e) => {
     if (!menu.hidden && !menu.contains(e.target) && !launcher.contains(e.target)) setMenu(false);

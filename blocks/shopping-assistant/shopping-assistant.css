@@ -22,10 +22,6 @@
   z-index: 10001;
 }
 
-.shopping-assistant-launcher[hidden] {
-  display: none;
-}
-
 .shopping-assistant-launcher:hover {
   background: var(--frescopa-color-brand, #a33532);
   transform: translateY(-1px);
