@@ -1,0 +1,131 @@
+dialog.brand-concierge-panel {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  bottom: 12px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 10%);
+  box-sizing: border-box;
+  height: auto;
+  inset-inline: auto 12px;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+  top: 12px;
+  width: min(380px, calc(100vw - 24px));
+  z-index: 11000;
+}
+
+dialog.brand-concierge-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Own row above the chat so Brand Concierge's absolutely positioned layers can't cover it. */
+.brand-concierge-panel-header {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 6px 8px 0;
+}
+
+.brand-concierge-panel-minimize {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  height: 32px;
+  position: relative;
+  width: 32px;
+}
+
+.brand-concierge-panel-minimize::before {
+  background: #2b2b2b;
+  content: '';
+  height: 2px;
+  left: 10px;
+  position: absolute;
+  top: 15px;
+  width: 12px;
+}
+
+.brand-concierge-panel-minimize:hover {
+  background: #f3f3f3;
+}
+
+.brand-concierge-panel-minimize:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+.brand-concierge-panel #brand-concierge-mount {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.brand-concierge-panel #brand-concierge-mount .brand-concierge-flex-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Welcome state: content starts at the top instead of being vertically centered. */
+.brand-concierge-panel #brand-concierge-mount .initial-state .welcome-container {
+  justify-content: flex-start;
+}
+
+.brand-concierge-panel #brand-concierge-mount .header-section {
+  padding-top: 0;
+}
+
+/* Brand Concierge reserves 80px above the chat for full-page layouts; the panel header covers that. */
+.brand-concierge-panel #brand-concierge-mount .chat-history {
+  padding-top: 0;
+}
+
+/* White reply bubble needs a full outline; the theme's shadow only shows right/bottom. */
+.brand-concierge-panel #brand-concierge-mount .concierge-message .message-content {
+  border: 1px solid #e6e6e6;
+  box-shadow: none;
+}
+
+/* Suggestions as quiet outlined rows. */
+.brand-concierge-panel #brand-concierge-mount .prompt-pills-container {
+  gap: 8px;
+  padding-inline: 20px;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 13px;
+  min-height: 0;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button:hover,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button:hover {
+  background: #F4E9DC;
+  border-color: #EBA439;
+}
+
+.brand-concierge-panel .bc-card__image {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (width < 600px) {
+  dialog.brand-concierge-panel {
+    border-radius: 0;
+    inset: 0;
+    width: 100vw;
+  }
+}
