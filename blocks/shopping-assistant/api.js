@@ -7,6 +7,7 @@ const ENDPOINT = window.location.hostname === 'localhost'
 const CART_COOKIE = 'DROPIN__CART__CART-ID';
 const USER_TOKEN_COOKIE = 'auth_dropin_user_token';
 const SIGNED_IN_FLAG = 'shopping-assistant:signed-in';
+const SESSION_KEY = 'shopping-assistant:session';
 const CART_ID_TAG = /<CART_ID>(.*?)<\/CART_ID>/g;
 
 /**
@@ -77,6 +78,28 @@ export function isOrderPlaced(toolCalls = []) {
   return calledTools(toolCalls).includes('place_order');
 }
 
+let memorySessionId;
+
+/**
+ * Random id that tells the server which visitor a request belongs to, so sign-in and carts are
+ * not shared between visitors. Kept in localStorage like the site's own cookies, so every tab of
+ * the browser is the same visitor.
+ */
+function getSessionId() {
+  try {
+    let id = localStorage.getItem(SESSION_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  } catch (e) {
+    // Without storage the id only lasts for this page, which still separates visitors.
+    memorySessionId = memorySessionId || crypto.randomUUID();
+    return memorySessionId;
+  }
+}
+
 const CHAT_TIMEOUT_MS = 120000;
 const PAYMENT_REQUEST_TIMEOUT_MS = 60000;
 const PAYMENT_COMPLETE_TIMEOUT_MS = 90000;
@@ -86,7 +109,7 @@ async function postJson(path, body, timeoutMs, method = 'POST') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resp = await fetch(`${ENDPOINT}${path}`, {
+    const resp = await fetch(`${ENDPOINT}${path}?session=${getSessionId()}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: method === 'GET' ? undefined : JSON.stringify(body),
