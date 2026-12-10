@@ -8,6 +8,7 @@ import {
   CUSTOMER_CREATE_PATH,
   CUSTOMER_FORGOTPASSWORD_PATH,
   CUSTOMER_LOGIN_PATH,
+  OAUTH_REQUEST_STORAGE_KEY,
   authPrivacyPolicyConsentSlot,
 } from './constants.js';
 import { fetchPlaceholders, performMonolithGraphQLQuery } from './commerce.js';
@@ -32,7 +33,7 @@ const REQUIRED_PARAMS = ['client_id', 'redirect_uri', 'code_challenge', 'code_ch
 // The request lives only in the sign-in page URL, so it is kept for the tab to survive the
 // sign-in to create-account navigation. It holds no secret: the PKCE code_verifier stays with the
 // client, and Commerce validates the request again when the code is issued.
-const STORAGE_KEY = 'oauth_authorization_request';
+const STORAGE_KEY = OAUTH_REQUEST_STORAGE_KEY;
 const STORAGE_TTL_MS = 10 * 60 * 1000;
 
 const ISSUE_AUTHORIZATION_CODE = `
