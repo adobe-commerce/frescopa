@@ -47,7 +47,7 @@ export default async function initLauncher() {
     'sa-launcher-option--assistant',
     CART_ICON,
     'Frescopa Assistant',
-    'Find products, manage your cart and track your orders.',
+    '<em>See Commerce Shopper MCP tools in action.</em> Find products, manage your cart and track orders.',
   );
   assistant.type = 'button';
   const ask = createOption(
@@ -55,7 +55,7 @@ export default async function initLauncher() {
     'sa-launcher-option--ask',
     SPARKLE_ICON,
     'Ask Frescopa',
-    'Get coffee advice, gift ideas and answers about our brand.',
+    '<em>See Brand Concierge-Commerce skills in action.</em> Get coffee advice, gift ideas and answers about our brand.',
   );
   ask.href = rootLink(BRAND_CONCIERGE_PATH);
   menu.append(assistant, ask);

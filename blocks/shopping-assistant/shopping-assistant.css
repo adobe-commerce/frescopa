@@ -159,6 +159,10 @@
   line-height: 1.4;
 }
 
+.sa-launcher-option-description em {
+  font-style: italic;
+}
+
 /* Panel: sits above the bubble on the right, page stays usable */
 dialog.shopping-assistant-panel {
   background: #fff;
