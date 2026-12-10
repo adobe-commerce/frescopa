@@ -9,11 +9,16 @@ import {
   CUSTOMER_LOGIN_PATH,
 } from '../../scripts/constants.js';
 import { rootLink } from '../../scripts/scripts.js';
+import { handleOauthSignUp } from '../../scripts/oauth-authorize.js';
 
 // Initialize
 import '../../scripts/initializers/auth.js';
 
 export default async function decorate(block) {
+  if (await handleOauthSignUp(block)) {
+    return;
+  }
+
   if (checkIsAuthenticated()) {
     window.location.href = rootLink(CUSTOMER_ACCOUNT_PATH);
   } else {

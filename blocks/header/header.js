@@ -238,17 +238,6 @@ export default async function decorate(block) {
 
   const navTools = nav.querySelector('.nav-tools');
 
-  const brandConciergeButton = document.createElement('button');
-  brandConciergeButton.type = 'button';
-  brandConciergeButton.className = 'nav-concierge-button';
-  brandConciergeButton.setAttribute('aria-controls', 'brand-concierge-panel');
-  brandConciergeButton.setAttribute('aria-expanded', 'false');
-  brandConciergeButton.textContent = 'Ask Fréscopa';
-  brandConciergeButton.addEventListener('click', async () => {
-    const { togglePanel } = await import('../brand-concierge/concierge-panel.js');
-    togglePanel();
-  });
-
   /** Mini Cart */
   const excludeMiniCartFromPaths = ['/checkout'];
 
@@ -259,7 +248,7 @@ export default async function decorate(block) {
      </div>
    `);
 
-  navTools.append(brandConciergeButton, minicart);
+  navTools.append(minicart);
 
   const minicartPanel = navTools.querySelector('.minicart-panel');
 
