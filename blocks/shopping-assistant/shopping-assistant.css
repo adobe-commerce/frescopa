@@ -1,27 +1,30 @@
-/* Floating chat bubble */
+/* "Need help?" pill, bottom right; it opens a small menu of assistants */
 .shopping-assistant-launcher {
   align-items: center;
-  background: var(--frescopa-color-brand, #a33532);
+  background: var(--frescopa-color-text, #58181d);
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   bottom: 24px;
   box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
   color: #fff;
   cursor: pointer;
   display: flex;
-  height: 56px;
-  justify-content: center;
-  padding: 0;
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  height: 48px;
+  line-height: 1;
+  padding: 0 20px 0 16px;
   position: fixed;
   right: 24px;
   transition: background-color 0.2s, transform 0.2s;
-  width: 56px;
   z-index: 10001;
 }
 
 .shopping-assistant-launcher:hover {
-  background: var(--frescopa-color-text, #58181d);
-  transform: scale(1.05);
+  background: var(--frescopa-color-brand, #a33532);
+  transform: translateY(-1px);
 }
 
 .shopping-assistant-launcher:focus-visible {
@@ -30,26 +33,122 @@
 }
 
 .shopping-assistant-launcher .sa-launcher-icon {
-  fill: currentcolor;
-  height: 28px;
-  width: 28px;
-}
-
-/* Outlined speech bubble with three dots */
-.shopping-assistant-launcher .sa-launcher-icon--chat path {
   fill: none;
+  flex-shrink: 0;
+  height: 20px;
   stroke: currentcolor;
+  stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+  width: 20px;
 }
 
 .shopping-assistant-launcher .sa-launcher-icon--close,
-.shopping-assistant-launcher[aria-expanded='true'] .sa-launcher-icon--chat {
+.shopping-assistant-launcher.is-assistant-open .sa-launcher-icon--chat {
   display: none;
 }
 
-.shopping-assistant-launcher[aria-expanded='true'] .sa-launcher-icon--close {
+.shopping-assistant-launcher.is-assistant-open .sa-launcher-icon--close {
   display: block;
+}
+
+/* Menu above the pill */
+.sa-launcher-menu {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  bottom: 84px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  gap: 4px;
+  padding: 8px;
+  position: fixed;
+  right: 24px;
+  width: min(340px, calc(100vw - 32px));
+  z-index: 10001;
+}
+
+.sa-launcher-menu[hidden] {
+  display: none;
+}
+
+.sa-launcher-option {
+  align-items: flex-start;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: var(--frescopa-color-black, #2c2c2c);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 14px;
+  padding: 12px;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.sa-launcher-option:hover,
+.sa-launcher-option:focus-visible {
+  background: var(--frescopa-color-background, #f4e9dc);
+}
+
+.sa-launcher-option:focus-visible {
+  outline: 2px solid var(--frescopa-color-tertiary, #eba439);
+  outline-offset: -2px;
+}
+
+.sa-launcher-option-icon {
+  align-items: center;
+  border-radius: 10px;
+  display: flex;
+  flex-shrink: 0;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+
+.sa-launcher-option-icon svg {
+  fill: none;
+  height: 22px;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 22px;
+}
+
+.sa-launcher-option--assistant .sa-launcher-option-icon {
+  background: rgb(0 100 125 / 12%);
+  color: var(--frescopa-color-primary, #00647d);
+}
+
+.sa-launcher-option--ask .sa-launcher-option-icon {
+  background: rgb(220 110 82 / 16%);
+  color: var(--frescopa-color-secondary, #dc6e52);
+}
+
+.sa-launcher-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sa-launcher-option-title {
+  color: var(--frescopa-color-text, #58181d);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sa-launcher-option-description {
+  color: #454545;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 /* Panel: sits above the bubble on the right, page stays usable */
@@ -630,7 +729,12 @@ dialog.shopping-assistant-panel[open] {
     right: 16px;
   }
 
-  .shopping-assistant-launcher[aria-expanded='true'] {
+  .sa-launcher-menu {
+    bottom: 76px;
+    right: 16px;
+  }
+
+  .shopping-assistant-launcher.is-assistant-open {
     display: none;
   }
 }

@@ -6,9 +6,7 @@ let panel;
 let chat;
 
 function setOpenState(open) {
-  document.querySelectorAll('[aria-controls="shopping-assistant-panel"]').forEach((trigger) => {
-    trigger.setAttribute('aria-expanded', String(open));
-  });
+  document.dispatchEvent(new CustomEvent('shopping-assistant:toggle', { detail: { open } }));
   try {
     if (open) sessionStorage.setItem(OPEN_KEY, 'true');
     else sessionStorage.removeItem(OPEN_KEY);
