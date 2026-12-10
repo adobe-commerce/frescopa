@@ -52,22 +52,21 @@
   display: block;
 }
 
-/* Menu above the pill */
+/* Menu above the pill: two cards on a warm background */
 .sa-launcher-menu {
-  background: #fff;
-  border: 1px solid #e6e6e6;
-  border-radius: 16px;
+  background: var(--frescopa-color-background, #f4e9dc);
+  border-radius: 20px;
   bottom: 84px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  box-shadow: 0 12px 32px rgb(88 24 29 / 22%);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   font-family: var(--type-base-font-family, roboto, sans-serif);
-  gap: 4px;
-  padding: 8px;
+  gap: 10px;
+  padding: 10px;
   position: fixed;
   right: 24px;
-  width: min(340px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 32px));
   z-index: 10001;
 }
 
@@ -76,30 +75,51 @@
 }
 
 .sa-launcher-option {
-  align-items: flex-start;
-  background: transparent;
-  border: 0;
-  border-radius: 12px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgb(88 24 29 / 10%);
+  border-radius: 14px;
   box-sizing: border-box;
   color: var(--frescopa-color-black, #2c2c2c);
   cursor: pointer;
   display: flex;
   font: inherit;
   gap: 14px;
-  padding: 12px;
+  padding: 14px 16px 14px 14px;
   text-align: left;
   text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
   width: 100%;
 }
 
 .sa-launcher-option:hover,
 .sa-launcher-option:focus-visible {
-  background: var(--frescopa-color-background, #f4e9dc);
+  border-color: var(--frescopa-color-brand, #a33532);
+  box-shadow: 0 4px 12px rgb(88 24 29 / 14%);
+  transform: translateY(-1px);
 }
 
 .sa-launcher-option:focus-visible {
   outline: 2px solid var(--frescopa-color-tertiary, #eba439);
-  outline-offset: -2px;
+  outline-offset: 2px;
+}
+
+/* Small arrow on the right that nudges forward on hover */
+.sa-launcher-option::after {
+  border-right: 2px solid var(--frescopa-color-brand, #a33532);
+  border-top: 2px solid var(--frescopa-color-brand, #a33532);
+  content: '';
+  flex-shrink: 0;
+  height: 8px;
+  margin-left: auto;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+  width: 8px;
+}
+
+.sa-launcher-option:hover::after,
+.sa-launcher-option:focus-visible::after {
+  transform: translateX(3px) rotate(45deg);
 }
 
 /* The site's link styles underline links on hover; the menu rows must not */
@@ -112,12 +132,13 @@
 
 .sa-launcher-option-icon {
   align-items: center;
-  border-radius: 10px;
+  border-radius: 50%;
+  color: #fff;
   display: flex;
   flex-shrink: 0;
-  height: 40px;
+  height: 44px;
   justify-content: center;
-  width: 40px;
+  width: 44px;
 }
 
 .sa-launcher-option-icon svg {
@@ -131,26 +152,23 @@
 }
 
 .sa-launcher-option--assistant .sa-launcher-option-icon {
-  background: rgb(0 100 125 / 12%);
-  color: var(--frescopa-color-primary, #00647d);
+  background: var(--frescopa-color-primary, #00647d);
 }
 
 .sa-launcher-option--ask .sa-launcher-option-icon {
-  background: rgb(220 110 82 / 16%);
-  color: var(--frescopa-color-secondary, #dc6e52);
+  background: var(--frescopa-color-secondary, #dc6e52);
 }
 
 .sa-launcher-option-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .sa-launcher-option-title {
   color: var(--frescopa-color-text, #58181d);
-  font-size: 15px;
-  font-weight: 700;
+  font: normal normal normal 18px/22px Baskerville, serif;
 }
 
 .sa-launcher-option-description {
@@ -160,6 +178,7 @@
 }
 
 .sa-launcher-option-description em {
+  color: var(--frescopa-color-text, #58181d);
   font-style: italic;
 }
 
