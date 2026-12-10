@@ -3,7 +3,8 @@ import renderProductCard from './product-card.js';
 import renderGooglePay, { expirePaymentCard } from './payment.js';
 import signInWithPopup from './auth.js';
 import {
-  extractCartId, isCartItemChange, isOrderPlaced, rememberCartFromToolCalls, sendChatMessage,
+  endSignInIfSignedOutOfSite, extractCartId, isCartItemChange, isOrderPlaced,
+  rememberCartFromToolCalls, sendChatMessage,
 } from './api.js';
 
 const STORAGE_KEY = 'shopping-assistant:conversation';
@@ -284,6 +285,9 @@ export default function createChat(container, { headerActions = [] } = {}) {
     scrollToEnd();
 
     try {
+      // Signing out of the site revokes the shopper's tokens: the server must drop its sign-in
+      // too, or its guest requests are rejected with the revoked token.
+      await endSignInIfSignedOutOfSite();
       const reply = await sendChatMessage(`${message}${backendSuffix}`, state.history);
       const { text: answer } = extractCartId(reply.response);
       if (isCartItemChange(reply.toolCalls)) rememberCartFromToolCalls(reply.toolCalls);

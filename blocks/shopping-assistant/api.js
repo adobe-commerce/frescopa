@@ -1,9 +1,12 @@
 import { getCookie } from '../../scripts/configs.js';
 
 /** Same minimal-chat-with-mcp-client deployment the Shopping Buddy extension uses. */
-const ENDPOINT = 'https://minimal-chat-with-mcp-client-public.ethos510-prod-va6.ethos.adobe.net';
+const ENDPOINT = window.location.hostname === 'localhost'
+  ? 'http://localhost:7860'
+  : 'https://minimal-chat-with-mcp-client-public.ethos510-prod-va6.ethos.adobe.net';
 const CART_COOKIE = 'DROPIN__CART__CART-ID';
 const USER_TOKEN_COOKIE = 'auth_dropin_user_token';
+const SIGNED_IN_FLAG = 'shopping-assistant:signed-in';
 const CART_ID_TAG = /<CART_ID>(.*?)<\/CART_ID>/g;
 
 /**
@@ -215,6 +218,30 @@ export async function startLogin() {
 
 /** Ends the server's sign-in. The shopper's own session on the site is not touched. */
 export async function logout() {
+  sessionStorage.removeItem(SIGNED_IN_FLAG);
   const { resp } = await postJson('/api/auth/logout', {}, AUTH_TIMEOUT_MS);
   if (!resp.ok) throw new Error('Could not sign out.');
+}
+
+/**
+ * Remembers that this tab signed the shopper in through the assistant and that the same shopper
+ * is signed in on the site, so a later sign-out from the site can be detected. Nothing is kept
+ * when the site session is not visible here (for example a sign-in page on another host).
+ */
+export function rememberSignIn() {
+  if (getCookie(USER_TOKEN_COOKIE)) sessionStorage.setItem(SIGNED_IN_FLAG, 'true');
+}
+
+/**
+ * Ends the server's sign-in when the shopper signed in through this tab's assistant and has since
+ * signed out of the site. Only a sign-in made from this tab is ended, because the server keeps a
+ * single sign-in shared by every visitor.
+ */
+export async function endSignInIfSignedOutOfSite() {
+  if (sessionStorage.getItem(SIGNED_IN_FLAG) !== 'true' || getCookie(USER_TOKEN_COOKIE)) return;
+  try {
+    await logout();
+  } catch (err) {
+    // The next message is sent anyway; the server answers as before.
+  }
 }

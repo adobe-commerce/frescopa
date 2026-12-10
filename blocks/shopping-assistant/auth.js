@@ -1,4 +1,4 @@
-import { getAuthStatus, startLogin } from './api.js';
+import { getAuthStatus, rememberSignIn, startLogin } from './api.js';
 
 const POLL_MS = 1500;
 const MAX_WAIT_MS = 5 * 60 * 1000;
@@ -44,6 +44,7 @@ export default async function signInWithPopup() {
     const status = await getAuthStatus();
     if (status.authenticated) {
       if (!popup.closed) popup.close();
+      rememberSignIn();
       return true;
     }
     if (popup.closed) {
