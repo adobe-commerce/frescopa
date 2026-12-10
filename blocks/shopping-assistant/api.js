@@ -246,6 +246,11 @@ export async function logout() {
   if (!resp.ok) throw new Error('Could not sign out.');
 }
 
+/** The site's customer token, present while the shopper is signed in on the site. */
+export function getSiteToken() {
+  return getCookie(USER_TOKEN_COOKIE);
+}
+
 /**
  * Remembers that this tab signed the shopper in through the assistant and that the same shopper
  * is signed in on the site, so a later sign-out from the site can be detected. Nothing is kept

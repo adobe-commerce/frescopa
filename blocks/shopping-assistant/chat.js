@@ -1,7 +1,7 @@
 import formatMarkdown from './markdown.js';
 import renderProductCard from './product-card.js';
 import renderGooglePay, { expirePaymentCard } from './payment.js';
-import signInWithPopup from './auth.js';
+import signInWithPopup, { signInIfSignedInOnSite } from './auth.js';
 import {
   endSignInIfSignedOutOfSite, extractCartId, isCartItemChange, isOrderPlaced,
   rememberCartFromToolCalls, sendChatMessage,
@@ -285,9 +285,10 @@ export default function createChat(container, { headerActions = [] } = {}) {
     scrollToEnd();
 
     try {
-      // Signing out of the site revokes the shopper's tokens: the server must drop its sign-in
-      // too, or its guest requests are rejected with the revoked token.
+      // Keep the server's sign-in in step with the site: end it after a sign-out on the site
+      // (its tokens are revoked), and start it when the shopper is already signed in on the site.
       await endSignInIfSignedOutOfSite();
+      await signInIfSignedInOnSite();
       const reply = await sendChatMessage(`${message}${backendSuffix}`, state.history);
       const { text: answer } = extractCartId(reply.response);
       if (isCartItemChange(reply.toolCalls)) rememberCartFromToolCalls(reply.toolCalls);
