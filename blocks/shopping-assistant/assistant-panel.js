@@ -27,12 +27,12 @@ async function createPanel() {
   panel = document.createElement('dialog');
   panel.id = 'shopping-assistant-panel';
   panel.className = 'shopping-assistant-panel';
-  panel.setAttribute('aria-label', 'Shopping Assistant');
+  panel.setAttribute('aria-label', 'Frescopa Assistant');
 
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'sa-icon-button sa-close';
-  close.setAttribute('aria-label', 'Close Shopping Assistant');
+  close.setAttribute('aria-label', 'Close Frescopa Assistant');
   close.addEventListener('click', closePanel);
 
   panel.addEventListener('keydown', (e) => {

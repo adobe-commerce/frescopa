@@ -1,4 +1,11 @@
+/* Keep shared header rules available when the concierge panel is imported directly. */
+@import url('../shopping-assistant/shopping-assistant.css');
+
 dialog.brand-concierge-panel {
+  --sa-accent: #b84a30;
+  --sa-accent-dark: #933a24;
+  --sa-accent-tint: #fbece7;
+
   background: #fff;
   border: 1px solid #e6e6e6;
   border-radius: 12px;
@@ -24,39 +31,9 @@ dialog.brand-concierge-panel[open] {
 
 /* Own row above the chat so Brand Concierge's absolutely positioned layers can't cover it. */
 .brand-concierge-panel-header {
-  display: flex;
   flex: 0 0 auto;
-  justify-content: flex-end;
-  padding: 6px 8px 0;
-}
-
-.brand-concierge-panel-minimize {
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  cursor: pointer;
-  height: 32px;
-  position: relative;
-  width: 32px;
-}
-
-.brand-concierge-panel-minimize::before {
-  background: #2b2b2b;
-  content: '';
-  height: 2px;
-  left: 10px;
-  position: absolute;
-  top: 15px;
-  width: 12px;
-}
-
-.brand-concierge-panel-minimize:hover {
-  background: #f3f3f3;
-}
-
-.brand-concierge-panel-minimize:focus-visible {
-  outline: 2px solid #2b2b2b;
-  outline-offset: 2px;
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  line-height: 1.5;
 }
 
 .brand-concierge-panel #brand-concierge-mount {
@@ -112,8 +89,8 @@ dialog.brand-concierge-panel[open] {
 
 .brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button:hover,
 .brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button:hover {
-  background: #F4E9DC;
-  border-color: #EBA439;
+  background: var(--sa-accent-tint);
+  border-color: var(--sa-accent);
 }
 
 .brand-concierge-panel .bc-card__image {
