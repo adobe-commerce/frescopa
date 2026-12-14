@@ -127,15 +127,14 @@ async function postJson(path, body, timeoutMs, method = 'POST') {
   }
 }
 
-const CART_ACCESS_ERROR = /cannot perform operations on cart/i;
-
-/** Forgets the stored cart id, so the agent starts a new cart for whoever is chatting now. */
-function clearCartId() {
-  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${CART_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax${secure}`;
-}
-
-async function postChat(message, history) {
+/**
+ * @param {string} message Shopper text (or an "Add this SKU to cart" instruction).
+ * @param {Array<[string, string]>} history Previous [user, assistant] pairs.
+ * @returns {Promise<{response: string, products: Array, toolCalls: Array, paymentWidget: ?Object}>}
+ *   Rejects with a `TimeoutError` when the server does not answer in time; the request may
+ *   still have been carried out (for example an add to cart).
+ */
+export async function sendChatMessage(message, history) {
   const { resp, data } = await postJson(
     '/api/chat',
     { message: buildBackendMessage(message), history },
@@ -151,25 +150,6 @@ async function postChat(message, history) {
     // Set when the shopper chose Google Pay, e.g. { type: 'google_pay', cart_id: '...' }.
     paymentWidget: data.payment_widget || null,
   };
-}
-
-/**
- * @param {string} message Shopper text (or an "Add this SKU to cart" instruction).
- * @param {Array<[string, string]>} history Previous [user, assistant] pairs.
- * @returns {Promise<{response: string, products: Array, toolCalls: Array, paymentWidget: ?Object}>}
- *   Rejects with a `TimeoutError` when the server does not answer in time; the request may
- *   still have been carried out (for example an add to cart).
- */
-export async function sendChatMessage(message, history) {
-  const reply = await postChat(message, history);
-  // The cart id kept in the cookie can belong to another shopper (for example a customer cart
-  // left over from an earlier sign-in), which Commerce refuses. Retry once with a new cart.
-  const failed = CART_ACCESS_ERROR.test(JSON.stringify([reply.response, reply.toolCalls]));
-  if (failed && getCookie(CART_COOKIE)) {
-    clearCartId();
-    return postChat(message, history);
-  }
-  return reply;
 }
 
 /**
