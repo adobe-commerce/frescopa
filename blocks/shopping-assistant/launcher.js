@@ -5,9 +5,9 @@ const CLOSE_ICON = '<svg class="sa-launcher-icon sa-launcher-icon--close" viewBo
 const CART_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 10.5h9.4l2-7.5H6.4"/><circle cx="9.5" cy="19" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/></svg>';
 const SPARKLE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/></svg>';
 
-function wasOpen() {
+function wasOpen(key) {
   try {
-    return sessionStorage.getItem('shopping-assistant:open') === 'true';
+    return sessionStorage.getItem(key) === 'true';
   } catch (e) {
     return false;
   }
@@ -27,8 +27,8 @@ function createOption(tag, className, icon, title, description) {
 /**
  * Adds the "Need help?" pill (bottom right). It opens a small menu with the Frescopa Assistant,
  * which opens the shopping assistant panel, and Ask Frescopa, which opens the Brand Concierge
- * panel. Each chat is only loaded when it is chosen, or when the assistant was open on the
- * previous page.
+ * panel. Each chat is only loaded when it is chosen, or when it was open on the previous
+ * page.
  */
 export default async function initLauncher() {
   if (document.querySelector('.shopping-assistant-launcher')) return;
@@ -117,8 +117,9 @@ export default async function initLauncher() {
 
   document.body.append(menu, launcher);
 
-  if (wasOpen()) {
-    const { openPanel } = await import('./assistant-panel.js');
-    openPanel();
+  if (wasOpen('shopping-assistant:open')) {
+    (await loadPanel('assistant')).openPanel();
+  } else if (wasOpen('brand-concierge:open')) {
+    (await loadPanel('concierge')).openPanel();
   }
 }
