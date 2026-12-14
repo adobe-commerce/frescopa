@@ -89,6 +89,20 @@ function getAlloyInitPromise() {
 }
 
 /**
+ * The agent's product links use the Commerce host, a different origin than this storefront,
+ * which would lose the saved conversation. Product pages use the same path here.
+ */
+function toStorefrontUrl(url) {
+  try {
+    const { pathname, search, hash } = new URL(url, window.location.href);
+    if (pathname.startsWith('/products/')) return `${window.location.origin}${pathname}${search}${hash}`;
+  } catch (e) {
+    // Not a valid URL: leave it for the browser to handle.
+  }
+  return url;
+}
+
+/**
  * The web agent opens product cards with `window.open(url, '_blank')`. Like the shopping
  * assistant, open them in the same window: while a click inside the chat is being handled,
  * such calls navigate the current window instead.
@@ -98,7 +112,7 @@ function openProductCardsInSameWindow(mount) {
     window.frescopaNativeOpen = window.open;
     window.open = function open(url, target, ...rest) {
       if (window.frescopaConciergeClicking && target === '_blank' && url) {
-        window.location.assign(url);
+        window.location.assign(toStorefrontUrl(url));
         return null;
       }
       return window.frescopaNativeOpen.call(window, url, target, ...rest);
