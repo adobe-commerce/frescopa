@@ -5555,6 +5555,10 @@
     ]
   },
   {
+    "id": "shopping-assistant",
+    "fields": []
+  },
+  {
     "id": "sticky-cta",
     "fields": [
       {

@@ -5,11 +5,16 @@ import { render as authRenderer } from '@dropins/storefront-auth/render.js';
 import { checkIsAuthenticated } from '../../scripts/configs.js';
 import { CUSTOMER_FORGOTPASSWORD_PATH, CUSTOMER_ACCOUNT_PATH } from '../../scripts/constants.js';
 import { rootLink } from '../../scripts/scripts.js';
+import { handleOauth } from '../../scripts/oauth-authorize.js';
 
 // Initialize
 import '../../scripts/initializers/auth.js';
 
 export default async function decorate(block) {
+  if (await handleOauth(block)) {
+    return;
+  }
+
   if (checkIsAuthenticated()) {
     window.location.href = rootLink(CUSTOMER_ACCOUNT_PATH);
   } else {
