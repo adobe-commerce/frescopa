@@ -30,6 +30,33 @@ function ensureAlloyQueue() {
   window[ALLOY_INSTANCE].q = [];
 }
 
+const SESSION_COOKIE = /^kndctr_.*_AdobeOrg_bc_session_id$/;
+const SESSION_KEY = 'brand-concierge:session';
+// The agent saves each conversation under this key, by session id.
+const TRANSCRIPT_KEY_PREFIX = 'bc_chat_transcript_';
+const SESSION_MAX_AGE = 30 * 60;
+
+/**
+ * The Web SDK issues a new Brand Concierge session id on every page load, and the web agent
+ * only restores the conversation saved under the current id, so each page started empty.
+ * Putting back the id this tab used before keeps the conversation across pages.
+ */
+function keepSessionAcrossPages() {
+  const cookie = document.cookie.split('; ').find((c) => SESSION_COOKIE.test(c.split('=')[0]));
+  if (!cookie) return;
+  const [name, current] = cookie.split('=');
+  try {
+    const previous = sessionStorage.getItem(SESSION_KEY);
+    if (previous && previous !== current && localStorage.getItem(`${TRANSCRIPT_KEY_PREFIX}${previous}`)) {
+      document.cookie = `${name}=${previous}; path=/; max-age=${SESSION_MAX_AGE}; SameSite=Lax`;
+    } else {
+      sessionStorage.setItem(SESSION_KEY, current);
+    }
+  } catch (e) {
+    // Without storage the conversation simply starts over on each page.
+  }
+}
+
 function getAlloyInitPromise() {
   if (!window.frescopaAlloyInitPromise) {
     window.frescopaAlloyInitPromise = (async () => {
@@ -53,7 +80,9 @@ function getAlloyInitPromise() {
           region: 'va7',
         },
       });
-      alloy('sendEvent', {});
+      // Wait for the new session id so the previous one can be put back before the agent starts.
+      await alloy('sendEvent', {}).catch(() => {});
+      keepSessionAcrossPages();
     })();
   }
   return window.frescopaAlloyInitPromise;
@@ -87,6 +116,8 @@ export function mountConcierge(mount, { theme = {}, input = {} } = {}) {
         behavior: {
           ...baseConfig.behavior,
           input: { ...baseConfig.behavior?.input, ...input },
+          // Saves the conversation in the browser so it survives page changes.
+          chatTranscript: { enabled: true, ...baseConfig.behavior?.chatTranscript },
         },
       };
       await window.adobe.concierge.bootstrap({

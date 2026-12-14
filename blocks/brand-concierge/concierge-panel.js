@@ -1,6 +1,7 @@
 import { loadCSS } from '../../scripts/aem.js';
 import { mountConcierge } from './brand-concierge.js';
 
+const OPEN_KEY = 'brand-concierge:open';
 let panel;
 
 /**
@@ -56,6 +57,12 @@ function setExpanded(expanded) {
     trigger.setAttribute('aria-expanded', String(expanded));
   });
   document.dispatchEvent(new CustomEvent('brand-concierge:toggle', { detail: { open: expanded } }));
+  try {
+    if (expanded) sessionStorage.setItem(OPEN_KEY, 'true');
+    else sessionStorage.removeItem(OPEN_KEY);
+  } catch (e) {
+    // Remembering the open state across pages is optional.
+  }
 }
 
 function closePanel() {
