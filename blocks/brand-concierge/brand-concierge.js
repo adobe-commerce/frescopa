@@ -89,6 +89,32 @@ function getAlloyInitPromise() {
 }
 
 /**
+ * The web agent opens product cards with `window.open(url, '_blank')`. Like the shopping
+ * assistant, open them in the same window: while a click inside the chat is being handled,
+ * such calls navigate the current window instead.
+ */
+function openProductCardsInSameWindow(mount) {
+  if (!window.frescopaNativeOpen) {
+    window.frescopaNativeOpen = window.open;
+    window.open = function open(url, target, ...rest) {
+      if (window.frescopaConciergeClicking && target === '_blank' && url) {
+        window.location.assign(url);
+        return null;
+      }
+      return window.frescopaNativeOpen.call(window, url, target, ...rest);
+    };
+  }
+  const mark = () => {
+    window.frescopaConciergeClicking = true;
+    setTimeout(() => { window.frescopaConciergeClicking = false; });
+  };
+  mount.addEventListener('click', mark, true);
+  mount.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') mark();
+  }, true);
+}
+
+/**
  * Loads alloy, the style config and the web agent, then renders Brand Concierge into `mount`.
  * The web agent supports one instance per page, so later calls reuse the first bootstrap.
  * @param {HTMLElement} mount Element with id `brand-concierge-mount`.
@@ -96,6 +122,7 @@ function getAlloyInitPromise() {
  *   config, so one layout (e.g. the side panel) can differ without editing that file.
  */
 export function mountConcierge(mount, { theme = {}, input = {} } = {}) {
+  openProductCardsInSameWindow(mount);
   if (!window.frescopaConciergeBootstrap) {
     window.frescopaConciergeBootstrap = (async () => {
       await Promise.all([
