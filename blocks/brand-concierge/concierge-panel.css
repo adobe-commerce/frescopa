@@ -1,0 +1,109 @@
+/* Keep shared header rules available when the concierge panel is imported directly. */
+@import url('../shopping-assistant/shopping-assistant.css');
+
+dialog.brand-concierge-panel {
+  --sa-accent: #b84a30;
+  --sa-accent-dark: #933a24;
+  --sa-accent-tint: #fbece7;
+
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  bottom: 96px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
+  box-sizing: border-box;
+  height: max(480px, 78vh);
+  inset-inline: auto 24px;
+  margin: 0;
+  max-height: min(calc(100vh - 120px), max(480px, calc(100vh - 212px)));
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+  width: min(400px, calc(100vw - 48px));
+  z-index: 10000;
+}
+
+dialog.brand-concierge-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Own row above the chat so Brand Concierge's absolutely positioned layers can't cover it. */
+.brand-concierge-panel-header {
+  flex: 0 0 auto;
+  font-family: var(--type-base-font-family, roboto, sans-serif);
+  line-height: 1.5;
+}
+
+.brand-concierge-panel #brand-concierge-mount {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.brand-concierge-panel #brand-concierge-mount .brand-concierge-flex-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Welcome state: content starts at the top instead of being vertically centered. */
+.brand-concierge-panel #brand-concierge-mount .initial-state .welcome-container {
+  justify-content: flex-start;
+}
+
+.brand-concierge-panel #brand-concierge-mount .header-section {
+  padding-top: 0;
+}
+
+/* Brand Concierge reserves 80px above the chat for full-page layouts; the panel header covers that. */
+.brand-concierge-panel #brand-concierge-mount .chat-history {
+  padding-top: 0;
+}
+
+/* White reply bubble needs a full outline; the theme's shadow only shows right/bottom. */
+.brand-concierge-panel #brand-concierge-mount .concierge-message .message-content {
+  border: 1px solid #e6e6e6;
+  box-shadow: none;
+}
+
+/* Suggestions as quiet outlined rows. */
+.brand-concierge-panel #brand-concierge-mount .prompt-pills-container {
+  gap: 8px;
+  padding-inline: 20px;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 13px;
+  min-height: 0;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-pill-button:hover,
+.brand-concierge-panel #brand-concierge-mount .bc-prompt-suggestion-button:hover {
+  background: var(--sa-accent-tint);
+  border-color: var(--sa-accent);
+}
+
+.brand-concierge-panel .bc-card__image {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (width < 600px) {
+  dialog.brand-concierge-panel {
+    border-radius: 0;
+    height: auto;
+    inset: 0;
+    max-height: none;
+    width: 100vw;
+  }
+}

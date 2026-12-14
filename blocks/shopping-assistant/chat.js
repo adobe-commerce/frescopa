@@ -86,7 +86,7 @@ export default function createChat(container, { headerActions = [] } = {}) {
   logo.src = '/icons/frescopa-beans.svg';
   logo.alt = '';
   const titles = el('div', 'sa-titles');
-  titles.append(el('h2', 'sa-title', 'Frescopa Shopping Assistant'), el('p', 'sa-subtitle', 'Ask about coffee, tea and machines.'));
+  titles.append(el('h2', 'sa-title', 'Frescopa Assistant'), el('p', 'sa-subtitle', 'Ask about coffee, tea and machines.'));
   const actions = el('div', 'sa-actions');
   const reset = el('button', 'sa-icon-button sa-reset');
   reset.type = 'button';

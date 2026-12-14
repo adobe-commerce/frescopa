@@ -1,7 +1,4 @@
 import { loadCSS } from '../../scripts/aem.js';
-import { rootLink } from '../../scripts/scripts.js';
-
-const BRAND_CONCIERGE_PATH = '/brand-concierge';
 
 const CHAT_ICON = '<svg class="sa-launcher-icon sa-launcher-icon--chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/></svg>';
 const CLOSE_ICON = '<svg class="sa-launcher-icon sa-launcher-icon--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -29,9 +26,9 @@ function createOption(tag, className, icon, title, description) {
 
 /**
  * Adds the "Need help?" pill (bottom right). It opens a small menu with the Frescopa Assistant,
- * which opens the shopping assistant panel, and Ask Frescopa, which goes to the Brand Concierge
- * page. The chat itself is only loaded when the assistant is chosen, or when it was open on
- * the previous page.
+ * which opens the shopping assistant panel, and Ask Frescopa, which opens the Brand Concierge
+ * panel. Each chat is only loaded when it is chosen, or when the assistant was open on the
+ * previous page.
  */
 export default async function initLauncher() {
   if (document.querySelector('.shopping-assistant-launcher')) return;
@@ -51,13 +48,13 @@ export default async function initLauncher() {
   );
   assistant.type = 'button';
   const ask = createOption(
-    'a',
+    'button',
     'sa-launcher-option--ask',
     SPARKLE_ICON,
     'Ask Frescopa',
     '<em>See Brand Concierge-Commerce skills in action.</em> Get coffee advice, gift ideas and answers about our brand.',
   );
-  ask.href = rootLink(BRAND_CONCIERGE_PATH);
+  ask.type = 'button';
   menu.append(assistant, ask);
 
   const launcher = document.createElement('button');
@@ -69,34 +66,44 @@ export default async function initLauncher() {
   launcher.innerHTML = `${CHAT_ICON}${CLOSE_ICON}<span class="sa-launcher-label">Need help?</span>`;
   const label = launcher.querySelector('.sa-launcher-label');
 
-  let assistantOpen = false;
+  // Which panel is open, if any: the pill closes it, so its label says so.
+  let openKind = null;
   const setMenu = (open) => {
     menu.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
   };
 
-  // While the assistant panel is open the pill closes it, so the label says so.
-  document.addEventListener('shopping-assistant:toggle', ({ detail }) => {
-    assistantOpen = detail.open;
-    launcher.classList.toggle('is-assistant-open', assistantOpen);
-    label.textContent = assistantOpen ? 'Close' : 'Need help?';
-    if (assistantOpen) setMenu(false);
-  });
+  const setOpenKind = (kind, open) => {
+    if (open) openKind = kind;
+    else if (openKind === kind) openKind = null;
+    launcher.classList.toggle('is-assistant-open', !!openKind);
+    label.textContent = openKind ? 'Close' : 'Need help?';
+    if (openKind) setMenu(false);
+  };
+  document.addEventListener('shopping-assistant:toggle', ({ detail }) => setOpenKind('assistant', detail.open));
+  document.addEventListener('brand-concierge:toggle', ({ detail }) => setOpenKind('concierge', detail.open));
+
+  const loadPanel = (kind) => (kind === 'assistant'
+    ? import('./assistant-panel.js')
+    : import('../brand-concierge/concierge-panel.js'));
+
+  // Only one panel is open at a time: choosing the other one closes the open one first.
+  const openOnly = async (kind) => {
+    setMenu(false);
+    if (openKind && openKind !== kind) (await loadPanel(openKind)).togglePanel();
+    (await loadPanel(kind)).openPanel();
+  };
 
   launcher.addEventListener('click', async () => {
-    if (assistantOpen) {
-      const { togglePanel } = await import('./assistant-panel.js');
-      togglePanel();
+    if (openKind) {
+      (await loadPanel(openKind)).togglePanel();
       return;
     }
     setMenu(menu.hidden);
   });
 
-  assistant.addEventListener('click', async () => {
-    setMenu(false);
-    const { openPanel } = await import('./assistant-panel.js');
-    openPanel();
-  });
+  assistant.addEventListener('click', () => openOnly('assistant'));
+  ask.addEventListener('click', () => openOnly('concierge'));
 
   document.addEventListener('click', (e) => {
     if (!menu.hidden && !menu.contains(e.target) && !launcher.contains(e.target)) setMenu(false);
