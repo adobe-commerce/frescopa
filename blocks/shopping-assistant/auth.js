@@ -1,6 +1,7 @@
 import {
   getAuthStatus, getSiteToken, rememberSignIn, startLogin,
 } from './api.js';
+import { SIGN_UP_PARAM } from '../../scripts/constants.js';
 
 const POLL_MS = 1500;
 const MAX_WAIT_MS = 5 * 60 * 1000;
@@ -18,13 +19,15 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
  * the server reports the shopper as signed in. Must be called from a click handler, otherwise
  * the browser blocks the popup.
  *
+ * @param {Object} [options]
+ * @param {boolean} [options.signUp] Open the page on its create-account form.
  * @returns {Promise<boolean>} True when the shopper signed in, false when they closed the popup
  *   or the wait timed out. Rejects with a readable message when sign-in could not start.
  */
-export default async function signInWithPopup() {
+export default async function signInWithPopup({ signUp = false } = {}) {
   // Opened first, synchronously, so the click still counts as the user's action; the real
   // address is set once the server has answered.
-  const popup = window.open('', 'frescopa-assistant-signin', 'popup,width=520,height=720');
+  const popup = window.open('', 'frescopa-assistant-signin', 'popup,width=520,height=780');
   if (!popup) {
     throw new Error('Your browser blocked the sign-in window. Allow pop-ups for this site and try again.');
   }
@@ -34,7 +37,9 @@ export default async function signInWithPopup() {
     if (status.available && !status.configured) {
       throw new Error('Sign-in is not set up on the shopping assistant server yet.');
     }
-    popup.location.href = await startLogin();
+    const url = new URL(await startLogin());
+    if (signUp) url.searchParams.set(SIGN_UP_PARAM, 'true');
+    popup.location.href = url.href;
   } catch (err) {
     popup.close();
     throw err;

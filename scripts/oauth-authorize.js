@@ -5,10 +5,10 @@ import { SignUp } from '@dropins/storefront-auth/containers/SignUp.js';
 import { render as authRenderer } from '@dropins/storefront-auth/render.js';
 import { checkIsAuthenticated } from './configs.js';
 import {
-  CUSTOMER_CREATE_PATH,
   CUSTOMER_FORGOTPASSWORD_PATH,
   CUSTOMER_LOGIN_PATH,
   OAUTH_REQUEST_STORAGE_KEY,
+  SIGN_UP_PARAM,
   authPrivacyPolicyConsentSlot,
 } from './constants.js';
 import { fetchPlaceholders, performMonolithGraphQLQuery } from './commerce.js';
@@ -195,6 +195,13 @@ async function completeOauthAuthorization(request, $notification) {
  * @returns {Promise<boolean>} True when the page was an OAuth request and was handled here.
  */
 export async function handleOauth(block) {
+  // The create-account page is not part of every site's content, so the sign-in page can show the
+  // same form itself.
+  if (new URLSearchParams(window.location.search).get(SIGN_UP_PARAM) === 'true'
+    && await handleOauthSignUp(block)) {
+    return true;
+  }
+
   const request = getPendingOauthRequest();
   if (!request) {
     return false;
@@ -214,7 +221,7 @@ export async function handleOauth(block) {
   await authRenderer.render(SignIn, {
     routeForgotPassword: () => rootLink(CUSTOMER_FORGOTPASSWORD_PATH),
     renderSignUpLink: true,
-    routeSignUp: () => rootLink(CUSTOMER_CREATE_PATH),
+    routeSignUp: () => `${rootLink(CUSTOMER_LOGIN_PATH)}?${SIGN_UP_PARAM}=true`,
     onSuccessCallback: () => completeOauthAuthorization(request, $notification),
     slots: {
       SuccessNotification: (ctx) => ctx.replaceWith($notification),
