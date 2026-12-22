@@ -343,9 +343,15 @@ dialog.shopping-assistant-panel[open] {
   margin: 0;
 }
 
+.shopping-assistant-chat .sa-signin-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .shopping-assistant-chat .sa-signin-prompt-button {
   background: var(--sa-accent);
-  border: 0;
+  border: 1px solid var(--sa-accent);
   border-radius: 999px;
   color: #fff;
   cursor: pointer;
@@ -357,6 +363,17 @@ dialog.shopping-assistant-panel[open] {
 
 .shopping-assistant-chat .sa-signin-prompt-button:hover {
   background: var(--sa-accent-dark);
+  border-color: var(--sa-accent-dark);
+}
+
+.shopping-assistant-chat .sa-signin-prompt-button-secondary {
+  background: #fff;
+  color: var(--sa-accent);
+}
+
+.shopping-assistant-chat .sa-signin-prompt-button-secondary:hover {
+  background: var(--sa-accent);
+  color: #fff;
 }
 
 /* Messages */

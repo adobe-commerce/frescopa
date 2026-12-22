@@ -214,22 +214,28 @@ export default function createChat(container, { headerActions = [] } = {}) {
   function showSignInPrompt() {
     log.querySelectorAll('.sa-signin-prompt').forEach((previous) => previous.remove());
     const card = el('div', 'sa-signin-prompt');
-    const button = el('button', 'sa-signin-prompt-button', 'Sign in to continue');
-    button.type = 'button';
+    const buttons = el('div', 'sa-signin-prompt-actions');
+    const signInButton = el('button', 'sa-signin-prompt-button', 'Sign in');
+    signInButton.type = 'button';
     // eslint-disable-next-line no-use-before-define
-    button.addEventListener('click', () => handleSignIn());
-    card.append(el('p', '', 'To do that I need you to sign in first.'), button);
+    signInButton.addEventListener('click', () => handleSignIn());
+    const signUpButton = el('button', 'sa-signin-prompt-button sa-signin-prompt-button-secondary', 'Create an account');
+    signUpButton.type = 'button';
+    // eslint-disable-next-line no-use-before-define
+    signUpButton.addEventListener('click', () => handleSignIn({ signUp: true }));
+    buttons.append(signInButton, signUpButton);
+    card.append(el('p', '', 'To do that I need you to sign in or create an account first.'), buttons);
     log.append(card);
     scrollToEnd();
   }
 
-  async function handleSignIn() {
+  async function handleSignIn({ signUp = false } = {}) {
     if (signInBusy) return;
     signInBusy = true;
     try {
-      const ok = await signInWithPopup();
+      const ok = await signInWithPopup({ signUp });
       if (!ok) {
-        push({ role: 'assistant', text: 'Sign-in was not completed. Ask me again whenever you want to sign in.' });
+        push({ role: 'assistant', text: 'Sign-in was not completed. Ask me again whenever you want to sign in or create an account.' });
         return;
       }
       log.querySelectorAll('.sa-signin-prompt').forEach((previous) => previous.remove());
@@ -238,7 +244,7 @@ export default function createChat(container, { headerActions = [] } = {}) {
       import('@dropins/tools/event-bus.js')
         .then(({ events }) => events.emit('authenticated', true))
         .catch(() => {});
-      push({ role: 'assistant', text: 'You are signed in. How can I help?' });
+      push({ role: 'assistant', text: signUp ? 'Your account is ready and you are signed in. How can I help?' : 'You are signed in. How can I help?' });
       const pending = pendingAfterSignIn;
       pendingAfterSignIn = null;
       signInBusy = false;
